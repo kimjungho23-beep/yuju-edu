@@ -69,6 +69,8 @@ body[data-mode=end] .big.nope{animation:nope .5s ease-out}
 .vols{display:flex;flex:1;gap:6px;padding:5px;border-radius:18px;background:#e8f4fd}
 .vols button{flex:1;padding:12px 4px;border-radius:14px;font-weight:700}
 .vols button[aria-pressed=true]{background:#2f97ee;color:#fff;box-shadow:0 3px 8px #2f97ee59}
+#taleRow button{background:#fff;color:#1c6fa6;box-shadow:0 2px 6px #06406b26}#taleRow button:active{background:#2f97ee;color:#fff}
+#playB{width:132px;height:132px;padding:14px;border-radius:50%;background:#2f97ee;box-shadow:0 0 0 7px #ffffffd9,0 14px 34px #06406b66}#playB:active{transform:scale(.94)}
 .hint{padding-top:14px;border-top:1px solid #dcebf6;font-size:15px;color:#4d7893}
 .songs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:12px 0 14px}
 .songs h3{margin-bottom:6px;font-size:17px;color:#e0567f}.songs section:nth-child(2) h3{color:#c77f00}.songs section:nth-child(3) h3{color:#2784d2}
@@ -182,6 +184,7 @@ body[data-mode=home] #parent .tr{fill:#307eb1bb;stroke:#fffded;stroke-width:6}
 
 <button id="home2" class="big" aria-label="첫 화면으로"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 21L81 48H72V77H58V60H42V77H28V48H19Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></button>
 <button id="again" class="big" aria-label="다시 놀기"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M71 33A28 28 0 1 0 78 55" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M80 17V42H55Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg><svg class="play" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 26V74L76 50Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></svg></button>
+<div id="pause" class="veil" hidden><button id="playB" aria-label="이어서 보기"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M38 26V74L76 50Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></button></div>
 <button id="homeBtn" class="corner" aria-label="첫 화면으로 (1초 동안 꾹)"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44"/><circle class="rg" cx="50" cy="50" r="44" pathLength="100"/><path d="M50 30L72 49H66V69H56V57H44V69H34V49H28Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg></button>
 <button id="parent" class="corner" aria-label="부모 설정 (3초 동안 꾹)"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44"/><circle class="rg" cx="50" cy="50" r="44" pathLength="100"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><circle cx="50" cy="50" r="10"/><path d="M50 28V33M50 67V72M28 50H33M67 50H72M34.5 34.5L38 38M62 62L65.5 65.5M65.5 34.5L62 38M38 62L34.5 65.5"/></g></svg></button>
 <div id="ask" class="veil" hidden><button id="askYes" class="card">어른이신가요?<b>한 번 더 누르세요</b><i class="fuse"></i></button></div>
@@ -189,13 +192,14 @@ body[data-mode=home] #parent .tr{fill:#307eb1bb;stroke:#fffded;stroke-width:6}
   <div class="card">
     <header><h2>부모 설정</h2><button id="closeP" aria-label="닫기"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M32 32L68 68M68 32L32 68" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg></button></header>
     <div class="row"><span>소리 크기</span><div class="vols" role="group" aria-label="소리 크기"><button data-vol="0.4">작게</button><button data-vol="0.7">보통</button><button data-vol="1">크게</button></div></div>
+    <div class="row" id="taleRow" hidden><span>동화</span><div class="vols"><button id="pauseB">잠깐 멈춤</button><button id="prevB">이전 장면</button></div></div>
     <p class="hint">굵은 말은 아이가 따라 부르는 곳이에요. 옆에서 같이 불러 주면 더 오래 놀아요.</p>
     <div class="songs">
       <section><h3>냠냠 노래</h3><p>사과 하나 <b>냠냠냠</b><br>맛있다 맛있다<br>하나 더 줘 <b>냠냠냠</b><br>아직 배고파</p><p>사과 두 개 <b>냠냠냠</b> …<br>사과 세 개 <b>냠냠냠</b> …</p><p>하나 둘 셋 <b>냠냠냠</b><br>아이 배불러</p></section>
       <section><h3>쓱쓱 노래</h3><p>쓱쓱쓱쓱 돌려요<br>비눗방울 <b>됐어요</b></p><p>쓱쓱쓱쓱 꺾어요<br>미끄럼틀 <b>됐어요</b></p><p>쓱쓱쓱쓱 내려요<br>높은 로켓 <b>됐어요</b></p></section>
       <section><h3>콩콩 노래</h3><p>사과사과 콩콩콩<br>따라 해요 <b>사과</b></p><p>바나나 콩콩콩<br>따라 해요 <b>바나나</b></p><p>살살 치면 콩콩콩<br>크게 치면 쿵쿵쿵</p><p>모두 같이 <b>콩콩콩</b></p></section>
     </div>
-    <footer><span>판 번호 2.2</span><span id="fps"></span></footer>
+    <footer><span>판 번호 2.3</span><span id="fps"></span></footer>
     <i class="fuse"></i>
   </div>
 </div>
@@ -1283,13 +1287,14 @@ const ease = { io: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
 
 // 놀이 시계: 화면이 안 보이면 저절로 멈춰요. 집으로 가면(Clock.stop) 기다리던 약속이 모두 STOP으로 깨져요
 const Clock = {
-  t: 0, gen: 0, waits: [], ticks: new Set(), base: new Set(), tws: [], lat: [],
+  held: false, t: 0, gen: 0, waits: [], ticks: new Set(), base: new Set(), tws: [], lat: [],
   until(ok) { return new Promise((yes, no) => this.waits.push({ ok, yes, no, gen: this.gen })); },
   wait(s) { const end = this.t + s; return this.until(() => this.t >= end - 1e-6); },
   start() { return Stage.start(); },
   later(s, f) { this.lat.push({ t: s, f }); },
   stop() { this.gen++; const W = this.waits, T = this.tws; this.waits = []; this.tws = []; this.ticks.clear(); for (const w of W) w.no(STOP); for (const w of T) w.no(STOP); if (typeof Hand !== 'undefined') Hand.clear(); },
   step(dt) {
+    if (this.held) return; // 부모 설정의 '잠깐 멈춤'
     this.t += dt; if (this.lat.length) { const L = this.lat; this.lat = []; for (const w of L) if ((w.t -= dt) <= 0) this.safe(w.f); else this.lat.push(w); } for (const f of [...this.base]) this.safe(f, dt, this.base);
     const W = this.waits; this.waits = []; for (const w of W) { let r = false; try { r = w.ok(); } catch (e) { w.no(e); continue; } if (r) w.yes(); else if (w.gen === this.gen) this.waits.push(w); else w.no(STOP); }
     for (const f of [...this.ticks]) if (this.ticks.has(f)) this.safe(f, dt, this.ticks); const T = this.tws; this.tws = []; for (const w of T) { w.t += dt; const k = w.T > 0 ? Math.min(1, w.t / w.T) : 1; try { w.f(w.e(k)); } catch (e) { w.no(e); continue; } if (k >= 1) w.yes(); else this.tws.push(w); }
@@ -1637,7 +1642,7 @@ const Snd = (() => {
   const S = {
     ac: null, buf: {}, vol: 1, mute: /[?&]mute\b/.test(url), dry: /[?&]manual\b/.test(url), cur: null, song: null, ofs: 0, lat: 0, woke: false, warm: 0,
     init(ac) {
-      if (!booted) { booted = true; let bad = 0; Clock.base.add(dt => { try { step(dt); } catch (e) { if (bad++ < 3) console.error(e && e.stack || e); } }); document.addEventListener('visibilitychange', () => { if (!S.ac || !S.woke) return; if (document.hidden) S.ac.suspend().catch(() => {}); else S.ac.resume().catch(() => {}); }); }
+      if (!booted) { booted = true; let bad = 0; Clock.base.add(dt => { try { step(dt); } catch (e) { if (bad++ < 3) console.error(e && e.stack || e); } }); document.addEventListener('visibilitychange', () => { if (!S.ac || !S.woke) return; if (document.hidden) S.ac.suspend().catch(() => {}); else if (!Clock.held) S.ac.resume().catch(() => {}); }); }
       if (S.ac || S.fail) return; try { S.woke = !!ac; ac = S.ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { S.fail = true; console.warn('소리를 켤 수 없음', e && e.message); return; }
       S.ofs = S.dry ? 0 : Clock.t - ac.currentTime; const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
       const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .16;
@@ -1648,7 +1653,8 @@ const Snd = (() => {
       Band.init(ac, S.bSong, SONGS);
     },
     // 손이 닿을 때마다 불러도 돼요
-    wake() { S.init(); if (!S.ac) return; if (!S.woke) { S.woke = true; stall = 0; } if (S.ac.state !== 'running' && !document.hidden) S.ac.resume().catch(() => {}); },
+    wake() { S.init(); if (!S.ac) return; if (!S.woke) { S.woke = true; stall = 0; } if (S.ac.state !== 'running' && !document.hidden && !Clock.held) S.ac.resume().catch(() => {}); },
+    hold(on) { if (S.ac && S.woke && !document.hidden) (on ? S.ac.suspend() : S.ac.resume()).catch(() => {}); },   // 잠깐 멈춤. 시계(Clock.held)와 같이 불러요
     setVol(v) { S.vol = v; if (S.ac && !S.mute) S.out.gain.setTargetAtTime(v, S.ac.currentTime, .05); },
     time: () => S.dry || !S.ac ? Clock.t : S.ac.currentTime + S.ofs,
     live: () => !S.dry && !!S.ac && S.woke && stall < HELD,
@@ -3808,11 +3814,12 @@ const Tale = (() => {
   // ── 움직이는 그림(영상) ── tales/<이름>/<영상>.mp4. 한 장면에 하나(Film)가 있고, 그 안에서 영상(Shot)끼리 부드럽게 바뀌어요. 영상이 안 되는 기기에서는 첫 컷 그림이 나와요
   const blobs = {};
   const mp4 = (name, k) => { const u = `film/${name}/${k}.mp4`, d = window.PACK && PACK[u]; if (d) { delete PACK[u]; blobs[u] = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.slice(d.indexOf(',') + 1)), c => c.charCodeAt(0))], { type: 'video/mp4' })); } return blobs[u] || `tales/${name}/${k}.mp4`; };
+  const live = new Set();
   class Shot {
     constructor(film, k) {
       Object.assign(this, { film, k, a: 0, t: 0, T: 4, rate: 1, loop: false, sync: null, beat: 0, on: false, bad: false, fresh: false, got: false, tex: null, hold: 0, re: 0, tick: 0 });
       this.still = GLK.ref(GLK.img(film.name + '_' + k)); this.end = null;
-      const v = this.v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.preload = 'auto';
+      live.add(this); const v = this.v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.preload = 'auto';
       this.first = new Promise(ok => { v.onloadeddata = ok; v.onerror = () => { if (this.v) this.bad = true; ok(); }; setTimeout(ok, 2500); });   // 파일 읽기라서 진짜 시간으로 기다려요
       v.onloadedmetadata = () => { if (v.duration > .5) this.T = v.duration; }; v.onseeked = () => { this.fresh = true; };
       if (v.requestVideoFrameCallback) { const f = () => { this.fresh = true; if (this.v) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
@@ -3821,7 +3828,7 @@ const Tale = (() => {
     get ok() { return !this.bad && !!this.v && this.v.readyState >= 2; }
     get ready() { return this.ok || this.still.ready; }
     go(o) { Object.assign(this, o, { on: true }); this.v.loop = this.loop; this.v.playbackRate = this.rate; this.play(); }
-    play() { if (!Snd.dry && !document.hidden) this.v.play().catch(() => { }); }
+    play() { if (!Snd.dry && !document.hidden && !Clock.held) this.v.play().catch(() => { }); }
     speed(r) { this.rate = r; if (this.v) this.v.playbackRate = r; }
     async at(s) { const end = Clock.t + Math.max(0, s - this.t) / this.rate + 1.2; await Clock.until(() => this.t >= s || Clock.t >= end); }   // 영상이 s초에 닿을 때까지(막혀도 이야기는 이어져요)
     xy(u, v) { const [x, y, w, h] = this.film.box; return [x + (u - .5) * w, y + (v - .5) * h]; }   // 영상 속 자리(0~1)가 화면 어디인지
@@ -3843,7 +3850,8 @@ const Tale = (() => {
       const m = this.got ? this.tex : this.end && this.end.ready && this.t > this.T * .6 ? this.end : this.still;
       if (m.ready) GLK.spr(m, x, y, w, h, { c: col(1, 1, 1, this.a) });
     }
-    free() { const v = this.v; if (!v) return; this.v = null; v.onerror = v.onloadeddata = v.onseeked = null; v.pause(); v.removeAttribute('src'); v.load(); if (this.tex && this.boot === GLK.boots) GLK.delTex(this.tex.id); GLK.unref(this.still); if (this.end) GLK.unref(this.end); }
+    freeze(on) { const v = this.v; if (!v || !this.on || v.ended) return; if (on) v.pause(); else this.play(); }
+    free() { live.delete(this); const v = this.v; if (!v) return; this.v = null; v.onerror = v.onloadeddata = v.onseeked = null; v.pause(); v.removeAttribute('src'); v.load(); if (this.tex && this.boot === GLK.boots) GLK.delTex(this.tex.id); GLK.unref(this.still); if (this.end) GLK.unref(this.end); }
   }
   class Film {
     constructor(name) { this.name = name; this.L = []; this.pre = {}; }
@@ -3946,9 +3954,9 @@ const Tale = (() => {
   }
 
   function episode(name) {
-    let t = null; const T = () => TALES[name], from = at => Math.max(0, Math.min(T().scenes.length - 1, (+at || 1) - 1));
+    let t = null, now = 0; const T = () => TALES[name], from = at => Math.max(0, Math.min(T().scenes.length - 1, (+at || 1) - 1));
     async function set(i) {
-      t.fresh();
+      now = i; t.fresh();
       const story = T();
       document.getElementById('caption').textContent = '';
       document.getElementById('chapter').textContent = (story.chapter || story.title) + '  ·  ' + (i + 1) + ' / ' + story.scenes.length;
@@ -3959,6 +3967,7 @@ const Tale = (() => {
       // 앱 파일에는 이야기가 들어 있지 않아요. 열 때 tales/<이름>.pack.js 를 불러와요
       fetch() { return T() ? 0 : new Promise((yes, no) => { const s = document.createElement('script'); s.src = `tales/${name}.pack.js`; s.onload = yes; s.onerror = () => { s.remove(); no(new Error('동화를 못 불러옴: ' + name)); }; document.head.append(s); }); },
       get need() { const q = T(); for (const k of q.img || []) if (!IMG[k]) IMG[k] = 'img/' + k + '.webp'; for (const k of q.still || []) IMG[k] = 'img/' + k + '.webp'; Object.assign(Sfx.VOL, q.vol); return { img: ['bg_' + (q.bg || 'land'), 'sun', 'cloud_wide', 'cloud_small', 'hand', ...(q.img || [])], pal: [...new Set(Object.values(q.cast).map(c => c.pal).filter(Boolean))], voice: Object.values(q.v || {}).map(h => name + '/' + h), song: q.song || [], sfx: q.sfx || [] }; },
+      get now() { return now; },   // 지금 몇째 장면(0부터)
       async build(round, at) { t = helper(name); await set(from(at)); },
       async run({ at } = {}) {
         const S = T().scenes; Snd.airVol = .5; Snd.amb(T().amb || 'birds');
@@ -3970,7 +3979,7 @@ const Tale = (() => {
       clear() { t = null; Stage.air = true; Snd.airVol = 1; document.getElementById('reading').hidden = true; },
     };
   }
-  return { of: name => made[name] = made[name] || episode(name) };
+  return { hold: on => live.forEach(s => s.freeze(on)), of: name => made[name] = made[name] || episode(name) };
 })();
 
 </script>
@@ -4025,7 +4034,12 @@ const App = (() => {
       catch (e) { if (e !== STOP) console.error(e); } finally { if (my === turn) homing = false; delete document.body.dataset.returning; }
     },
     end() { A.endAt = Clock.t; A.set('end'); },
+    // 동화만: 잠깐 멈춤(시계·소리·영상을 같이 세움)과 이전 장면
+    hold(on) { if (Clock.held === on) return; Clock.held = on; Snd.hold(on); Tale.hold(on); $id('pause').hidden = !on; },
+    get tale() { return A.mode === 'play' && typeof A.ep === 'string' && !entering && !homing; },
+    back() { if (!A.tale) return; at0 = Math.max(1, epOf(A.ep).now); A.go(A.ep); },
     halt() {
+      A.hold(false);
       Clock.stop(); Snd.all(); Help.stop(); Turn.clear(); Home.hide();
       for (const n of typeof A.ep === 'string' ? [1, 2, 3, A.ep] : [1, 2, 3]) { const E = epOf(n); try { if (E && E.clear) E.clear(); } catch (e) { console.error(e); } }
       Hand.clear();
@@ -4079,7 +4093,7 @@ const App = (() => {
     b.addEventListener('click', e => { if (e.detail === 0 && !e.pointerType) go(); }); // 자판과 화면 낭독기
   }
   function panel(on) {
-    $id('ask').hidden = true; const p = $id('panel'); if (p.hidden === !on) return; p.hidden = !on; if (on) vols();
+    $id('ask').hidden = true; const p = $id('panel'); if (p.hidden === !on) return; p.hidden = !on; if (on) { vols(); $id('taleRow').hidden = !A.tale; if (A.tale) $id('prevB').textContent = epOf(A.ep).now ? '이전 장면' : '이 장면 다시'; }
   }
   function vols() { document.querySelectorAll('[data-vol]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.vol === Snd.vol))); }
   function openBook(error = false) {
@@ -4103,8 +4117,9 @@ const App = (() => {
     big($id('again'), () => { A.go(A.ep); Sfx.play('whoosh'); }); big($id('home2'), () => A.home());
     document.querySelectorAll('[data-ep]').forEach(b => { b.onclick = () => { if (A.mode === 'home') { wake(); Home.pick(+b.dataset.ep); } }; });
     $id('askYes').onclick = () => panel(true); $id('closeP').onclick = () => panel(false);
+    $id('pauseB').onclick = () => { panel(false); if (A.tale) A.hold(true); }; $id('prevB').onclick = () => { panel(false); A.back(); }; $id('playB').onclick = () => A.hold(false);
     for (const i of ['ask', 'panel']) { const v = $id(i); v.addEventListener('pointerdown', e => { if (e.target === v) v.hidden = true; }); v.addEventListener('animationend', e => { if (e.animationName === 'burn') v.hidden = true; }); }
-    document.querySelectorAll('[data-vol]').forEach(b => { b.onclick = () => { wake(); Snd.setVol(+b.dataset.vol); A.mem('vol', b.dataset.vol); vols(); Sfx.ding(2); }; });
+    document.querySelectorAll('[data-vol]').forEach(b => { b.onclick = () => { wake(); Snd.setVol(+b.dataset.vol); A.mem('vol', b.dataset.vol); vols(); if (!Clock.held) Sfx.ding(2); }; });
     let n = 0, t = 0; Clock.base.add(() => { const w = performance.now(); n++; if (w - t > 1000) { if (!$id('panel').hidden) $id('fps').textContent = `화면 1초에 ${Math.round((LOOP.fps || n * 1000 / (w - t)))}장`; n = 0; t = w; } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && A.mode !== 'boot') awake(); }); // 소리 멈춤·이어짐은 sound.js가 함
     for (const n of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart']) document.addEventListener(n, e => e.preventDefault());
