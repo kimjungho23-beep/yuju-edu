@@ -3764,9 +3764,9 @@ const App = (() => {
 
   // ── 소리·전체 화면·화면 켜 두기 ──
   function wake() { try { Snd.wake(); } catch (e) { console.warn(e); } }
-  function full() { // 손가락 기기만. 막히면 두 번까지만 청하고 그냥 감
-    const r = document.documentElement; if (fullTry > 1 || document.fullscreenElement || !r.requestFullscreen || !matchMedia('(pointer:coarse)').matches) return;
-    try { r.requestFullscreen({ navigationUI: 'hide' }).then(() => { fullTry = 0; }, () => { fullTry++; }); } catch { fullTry++; }
+  function full() { // 손가락 기기만. 막히면 3초 쉬었다가 다음에 손댈 때 다시 청함
+    const r = document.documentElement; if (performance.now() < fullTry || document.fullscreenElement || !r.requestFullscreen || !matchMedia('(pointer:coarse)').matches) return;
+    try { r.requestFullscreen({ navigationUI: 'hide' }).then(() => {}, () => { fullTry = performance.now() + 3000; }); } catch { fullTry = performance.now() + 3000; }
   }
   function awake() { try { if (navigator.wakeLock && !document.hidden && (!lock || lock.released)) navigator.wakeLock.request('screen').then(l => { lock = l; }, () => {}); } catch {} }
 
@@ -3813,6 +3813,12 @@ const App = (() => {
 addEventListener('unhandledrejection', e => { if (e.reason === STOP) e.preventDefault(); });
 App.start();
 
+</script>
+<script>
+(() => {
+  const n = () => (history.state && history.state.guard) || 0;
+  addEventListener('pointerup', () => { try { if (n() < 8) history.pushState({ guard: n() + 1 }, ''); } catch {} }, true);
+})();
 </script>
 </body>
 </html>
