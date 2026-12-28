@@ -197,7 +197,7 @@ body[data-mode=home] #parent .tr{fill:#307eb1bb;stroke:#fffded;stroke-width:6}
       <section><h3>쓱쓱 노래</h3><p>동글동글 쓱쓱쓱<br>돌려라 돌려라<br>한 번 더 <b>쓱쓱쓱</b><br>비눗방울 됐다</p><p>기역 기역 쓱쓱쓱<br>꺾어라 꺾어라<br>한 번 더 <b>쓱쓱쓱</b><br>미끄럼틀 됐다</p><p>길쭉길쭉 쓱쓱쓱<br>내려라 내려라<br>한 번 더 <b>쓱쓱쓱</b><br>높은 로켓 됐다</p></section>
       <section><h3>콩콩 노래</h3><p>사과사과 콩콩콩<br>두드려 두드려<br>한 번 더 <b>콩콩콩</b><br>사과 나왔다</p><p>바나나 콩콩콩<br>두드려 두드려<br>한 번 더 <b>콩콩콩</b><br>바나나 나왔다</p><p>살살 치면 콩콩콩<br>크게 치면 쿵쿵쿵</p></section>
     </div>
-    <footer><span>판 번호 2.6</span><span id="fps"></span></footer>
+    <footer><span>판 번호 2.7</span><span id="fps"></span></footer>
     <i class="fuse"></i>
   </div>
 </div>
@@ -1998,10 +1998,11 @@ const Turn = (() => {
     const sing = c => { const w = o.note || (pal && pal.x > micX ? -1 : 1); Fx.add({ k: K.note, x: micX + 46 * w, y: 640, vx: 120 * w, vy: -190, g: 60, dr: .8, s0: 30, s1: 60, life: 1.2, c, fin: .08, fout: .4, vr: .5 * w, wob: 8 }); };
     // 아직 제 박이 아니거나 다 찼을 때의 톡: 채우지 않고 통통
     const bounce = (b, x, y2) => { const k = b || B[A.nb = (A.nb + 1) % n], c = RGB[k.i % 3]; if (b) b.want = true; k.v = Math.max(k.v, 0) + (b ? 7 : 9); A.bump = 1; A.lip = Math.max(A.lip, .7); Fx.ring(x, y2, 150, c); if (A.t - A.tn > .14) { A.tn = A.t; sing(c); Fx.add({ k: K.ring, x: k.x, y, s0: r * 1.8, s1: r * 3, life: .35, c, a: .8, fout: .8, z: 2 }); } if (!b && pal && pal.hop && !A.hop) pal.hop(260); };
+    A.tap = (x, y2) => { if (A.st !== 1) return; Snd.jam(); const b = next(); if (b && s() >= T.times[b.i] - .35) { fill(b, true); Fx.ring(x, y2, 150, RGB[b.i % 3]); } else bounce(b, x, y2); };
     const start = () => {
-      A.st = 1; A.mic = Spr.make('mic', { x: micX, y: 960, h: 190, z: Z.front, sway: 0 }); if (pal) pal.look && pal.look(micX, 640); Hand.only && Hand.only([]);
+      A.st = 1; A.mic = Spr.make('mic', { x: micX, y: 960, h: 190, z: Z.front, sway: 0 }); if (pal) pal.look && pal.look(micX, 640); Hand.only && Hand.only(o.keep || []);
       // 아무 데나 톡: 다음 방울이. 소리는 언제나 어울리는 음
-      const h = Hand.any((x, y2) => { if (A.st !== 1) return; Snd.jam(); const b = next(); if (b && s() >= T.times[b.i] - .35) { fill(b, true); Fx.ring(x, y2, 150, RGB[b.i % 3]); } else bounce(b, x, y2); }); A.off.push(h);
+      A.off.push(Hand.any(A.tap));
     };
     const loose = () => { A.off.forEach(h => h && h.off && h.off()); A.off = []; Hand.only && Hand.only(null); if (pal) { pal.open && pal.open(null); pal.look && pal.look(null); } };
     A.end = () => { if (A.st === 2) return; if (A.st === 1) loose(); A.st = 2; A.done = true; if (A.k <= 0) A.kill(); };
@@ -2032,6 +2033,7 @@ const Turn = (() => {
     },
     warm() { dish(); for (let i = -1; i < 3; i++) ball(i); },   // 방울 그림을 미리: 첫 차례에 멈칫하지 않게
     clear() { if (now) now.kill(); now = null; },
+    tap(x, y) { if (now && now.st === 1) now.tap(x, y); },   // 손을 떼지 않고 문지르는 것도 톡으로 쳐요(go에 keep: [문지르는 자리]를 주면 차례에도 그 자리가 열려 있어요)
     get on() { return !!now && now.st === 1; }, get now() { return now; },
   };
 })();
@@ -2881,7 +2883,7 @@ const Ep1 = (() => {
 
 </script>
 <script>
-// 2편 「삐뚤이의 마법 글자판」: 별을 놓친 고양이 → 글자를 쓱쓱 문질러 장난감으로 → 로켓 타고 별 잡기 → 마법 쇼 → 잠
+// 2편 「삐뚤이의 마법 글자판」: 별을 놓친 고양이 → 노래에 맞춰 글자를 쓱쓱 문지르면 「됐다!」에 장난감으로(세 번) → 로켓 타고 별 잡기 → 마법 쇼 → 잠
 const Ep2 = (() => {
   // 판마다 만나는 글자: 첫 도전, 둘째 도전, 마지막. 여섯째 판부터 되풀이. 이어지는 두 판은 첫째도 둘째도 달라서 처음부터 새 놀이로 보여요
   const ROUND = [['o', 'giyeok', 'one'], ['two', 'nieun', 'one'], ['three', 'mieum', 'one'], ['o', 'nieun', 'one'], ['two', 'giyeok', 'one']];
@@ -3008,8 +3010,8 @@ const Ep2 = (() => {
   async function build(round) {
     const ord = ROUND[((round || 1) - 1) % ROUND.length]; Stage.bg('land'); Stage.color(3, 640, 400, 0); let t0 = performance.now(); const rest = async () => { if (performance.now() - t0 > 9) { await wait(.01); t0 = performance.now(); } }; for (const k in PAINT) { tex(k); await rest(); } await Glyph.cook(ord, rest); Fx.rainbow(1, 800, 560); await wait(.05); Fx.rainbow(0); if (Turn.warm) Turn.warm(); await rest(); for (const n of [1, 2, 3]) { Fx.num(n, -900, -900); await rest(); } holdArt();   // 그림 그리는 시간은 막이 덮인 지금, 조금씩 나눠서(무지개, 차례 방울, 숫자도 미리: 쇼와 마무리에서 멈칫하지 않게)
     const cat = await Pal.make('cat', { x: 215, floor: 735, h: 360 }), pad = await Item.make('pillow', { x: 800, floor: 778, h: 600, z: Z.prop, soft: .06, shadow: 0, float: 1 }); pad.hide = true; pad.live = false;
-    const w = W = { ord, round, t: 0, cat, pad, at: 'wand', cx: 410, cy: 172, G: null, L: [], dt: 1 / 60, cx0: 410 }; keep(tick(world)); keep(Hand.any(() => { w.tc = Clock.t; }));
-    w.cloud = Spr.make('cloud_face', { x: 410, y: 172, h: 142, z: Z.far, on: { tap: tickleCloud } }); w.star = Spr.make('star', { x: 410, y: 80, h: 92, z: Z.far + 1, hide: true }); const s = w.star, d = s.draw; s.shine = 1; s.draw = function () { if (!this.hide && this.a > 0) GLK.spr(GLK.soft, this.x, this.y, this.h * 2.3, this.h * 2.3, { c: col(1, .9, .45, (.42 + .12 * wob(w.t * 4)) * this.shine, true) }); d.call(this); };
+    const w = W = { ord, round, t: 0, cat, pad, at: 'wand', cx: 350, cy: 172, G: null, L: [], dt: 1 / 60, cx0: 350 }; keep(tick(world)); keep(Hand.any(() => { w.tc = Clock.t; }));
+    w.cloud = Spr.make('cloud_face', { x: 350, y: 172, h: 142, z: Z.far, on: { tap: tickleCloud } }); w.star = Spr.make('star', { x: 350, y: 80, h: 92, z: Z.far + 1, hide: true }); const s = w.star, d = s.draw; s.shine = 1; s.draw = function () { if (!this.hide && this.a > 0) GLK.spr(GLK.soft, this.x, this.y, this.h * 2.3, this.h * 2.3, { c: col(1, .9, .45, (.42 + .12 * wob(w.t * 4)) * this.shine, true) }); d.call(this); };
     w.notes = NOTE.map((k, i) => { const n = Spr.make(k, { x: NX[i], y: 120, h: 72, z: Z.far + 2, on: { tap: () => { n.squash(420); Fx.notes(n.x, n.y - 20, n.has ? 2 : 1); Sfx.tap(); } } }); n.y0 = 120; n.has = true; return n; });
     Stage.add({ draw() { const a = Math.max(...w.notes.map(n => n.hide ? 0 : n.a)); if (a > .01) GLK.spr(tex('plate'), NX[1], 128, 330 * .94, 140 * .94, { ay: 66 / 140, c: col(LIGHT.mr, LIGHT.mg, LIGHT.mb, Math.min(1, a * 1.1)) }); } }, Z.far + 1);
     Stage.add(w.ropes = ropes(pad), Z.prop - 1); Stage.add(w.wand = wandOf(cat), Z.pal + 1);
@@ -3055,38 +3057,78 @@ const Ep2 = (() => {
   }
   function padUp() { const { pad } = W; if (pad.hide) return; pad.squash(420); quiet(wait(.08).then(() => pad.go(800, -520, { t: .5, e: ease.in, rest: null })).then(() => { pad.hide = true; })); }
 
-  // 글자 문지르기. 문지른 만큼 노래도 앞으로 가요
+  // 반짝이: 다 칠한 글자를 또 문지르면 사탕 가루가 붙어요. 글자 몸에 붙어 같이 통통 뛰다가 「됐다!」에 한꺼번에 터져요
+  const glitter = G => Stage.add({
+    L: [], G, gone: false, get z() { return G.z + .5; },
+    // 문지른 줄에서 가장 가까운 글자 길에 붙여요. 글자에서 멀면 false
+    rub(x, y) {
+      const a = G.s.inv(x, y, {}), P = G.q.p, H = G.H; let m = 9, j = 0; for (let i = 0; i < P.length; i++) { const d = hyp(P[i].x - a.u, P[i].y - a.v); if (d < m) { m = d; j = i; } } if (m > 105 / H) return false;
+      const u = P[j].x + rnd(-24, 24) / H, v = P[j].y + rnd(-24, 24) / H; if (this.L.some(q => hyp(q.u - u, q.v - v) < 21 / H)) return true;
+      this.L.push({ u, v, k: pick([K.star, K.star, K.heart, K.ball]), s: rnd(30, 46), r: rnd(-.5, .5), t: 0, c: pick([[1, 1, 1], [1, .97, .62], [1, .84, .93], [.82, .97, 1]]) }); if (this.L.length > 48) this.L.shift(); return true;
+    },
+    update(dt) { for (const q of this.L) q.t += dt; if (!G.alive) Stage.remove(this); },
+    draw() { const o = {}, k = G.H / 520; for (const q of this.L) { G.at(q.u, q.v, o); const e = Math.min(1, q.t / .22), z = q.s * k * (e < 1 ? ease.back(e) : 1 + wob(q.t * 5 + q.r * 9, .07)); GLK.spr(Bits.tex, o.x, o.y, z, z, { uv: Bits.uv[q.k], rot: q.r + G.s.a, c: col(q.c[0], q.c[1], q.c[2], 1) }); } },
+    burst() { if (this.gone) return; this.gone = true; const o = {}, m = G.mid; for (const q of this.L) { G.at(q.u, q.v, o); const a = Math.atan2(o.y - m[1], o.x - m[0]) + rnd(-.3, .3), v = rnd(260, 620); Fx.add({ k: q.k, x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 160, g: 640, dr: 1, s0: q.s * 1.15, s1: 12, life: rnd(.8, 1.3), vr: rnd(-6, 6), c: chance(.5) ? rgbOf(rnd(6)) : q.c, z: 1, fout: .3 }); } Stage.remove(this); },
+  });
+  // 요술봉이 글자를 써 나가요: 별에서 빛 가루가 글자 길로 흘러가요. r = 길의 어디까지(0~1)
+  function write(G, r, look = true) {
+    const { cat, wand } = W, h = G.way(clamp(r, 0, 1)); if (look) { wand.point(h[0], h[1]); cat.look(h[0], h[1]); }
+    if (Clock.t - (W.wt || 0) > .034) { W.wt = Clock.t; const w = wand.tip(), c = rgbOf(r * 5 + G.hue * 6 + 6); Fx.add({ k: chance(.35) ? K.star : K.glow, x: w[0], y: w[1], vx: rnd(-60, 60), vy: -rnd(180, 420), to: h, s0: rnd(30, 50), s1: 22, life: rnd(.34, .46), c, add: true, vr: 5, z: 1, fout: .1 }); Fx.add({ k: K.star, x: h[0], y: h[1], vx: rnd(-150, 150), vy: rnd(-220, 20), g: 420, dr: 1, s0: rnd(20, 36), s1: 8, life: rnd(.4, .7), vr: rnd(-5, 5), c, z: 1 }); }
+    if (!G.full) G.ink(r);
+  }
+
+  // 글자 한 판이 곧 노래 한 절: 동글동글 쓱쓱쓱(문질러 칠하기) → 한 번 더 쓱쓱쓱(유주 차례) → 비눗방울 됐다!(장난감으로)
+  // 노래는 첫 손길에 시작해요. 일찍 다 칠하면 남은 동안은 반짝이를 붙이고, 손이 없으면 요술봉이 노래에 맞춰 대신 써요
   async function trace(slot, first) {
-    const k = W.ord[slot], { cat, pad, wand } = W; let G = W.G; toHome(); if (!G || G.key !== k || G.full || pad.hide) G = await (W.falling && W.falling.k === k ? W.falling.p : padDown(k)); W.falling = null; const F = Snd.follow('ssuk', LINE[slot][0], k), who = new Map(); let tb = -9, tp = -9;
-    if (slot) Snd.bed(slot > 1 ? ['bass', 'gtr'] : ['bass']);
+    const k = W.ord[slot], T = TOY[k], [l1, l2] = LINE[slot], { cat, pad, wand } = W; let G = W.G; cat.on = {}; W.cx = W.cx0; W.cy = 172; toHome(); if (W.settle) { const p = W.settle; W.settle = null; await p; }
+    if (!G || G.key !== k || G.full || pad.hide) G = await (W.falling && W.falling.k === k ? W.falling.p : padDown(k)); W.falling = null; G.on = {};
+    const who = new Map(), glit = glitter(G); let mode = 0, go = false, done = false, N = null, tb = -9, tp = -9, sum = 0, step = 0;   // mode: 0 칠하기, 1 반짝이 붙이기, 2 장난감이 되는 중
     // 다음에 칠할 데서 콩콩 뛰는 길잡이 별
     const g0 = G.next() || [800, 400], lead = Spr.make('star', { x: g0[0], y: g0[1], h: 10, z: Z.prop + 4 }); lead.hopT = 0; const run = keep(tick(dt => { lead.hopT += dt; const n = G.next(); if (n) { const q = Math.min(1, dt * 9); lead.x += (n[0] - lead.x) * q; const j = Math.abs(Math.sin(lead.hopT * 4.2)); lead.by = lerp(lead.by === undefined ? n[1] : lead.by, n[1], q); lead.y = lead.by - 10 - j * 22; lead.h += (66 * (1 + (lead.big || 0)) * (.92 + .08 * j) - lead.h) * q; lead.rot = wob(lead.hopT * 4.2, .16); lead.big = Math.max(0, (lead.big || 0) - dt); } }));
-    const paint = (x, y, x0, y0, mine = true) => {
-      const r = G.rub(x, y, x0, y0), T = Clock.t; cat.look(x, y); wand.point(x, y); if (!G.near) { if (T - tp > .05) { tp = T; const n = G.next(); if (n) { Fx.add({ k: K.glow, x, y, vx: rnd(-120, 120), vy: rnd(-160, 40), to: n, s0: 44, s1: 20, life: .75, c: rgbOf(rnd(6)), add: true, z: 1 }); Fx.sparkle(x, y, 1); } } return; }
-      F.go(r); const c = rgbOf(((G.last || 0) * .84 + G.hue) * 6 + 6); if (T - tp > .028) { tp = T; Fx.add({ k: chance(.45) ? K.star : K.glow, x: x + rnd(-22, 22), y: y + rnd(-22, 22), vx: rnd(-130, 130), vy: rnd(-210, -20), g: 420, dr: 1, s0: rnd(22, 40), s1: 8, life: rnd(.45, .8), vr: rnd(-5, 5), c: chance(.3) ? [1, 1, .9] : c, z: 1 }); }
-      if (G.fresh) { G.s.poke(x, y, 46, .16); pad.s.poke(x, y, 24, .16); const w = wand.tip(); if (chance(.4)) Fx.add({ k: K.glow, x: w[0], y: w[1], vx: rnd(-50, 50), vy: rnd(-60, 10), s0: 40, s1: 8, life: .5, c, add: true, z: 1 }); if (T - tb > .2) { tb = T; Sfx.play('brush', { v: .85 }); } }
+    // 다 칠했다: 빛이 길을 따라 지나가요. 여기서부터는 반짝이 붙이기
+    const filled = () => { if (mode) return; mode = 1; run.off(); quiet(lead.to({ y: lead.y - 90, h: 100, a: 0, rot: 3 }, .4, ease.out).then(() => Stage.remove(lead))); G.gleam(.55, .95); G.white = .4; G.s.squash(-330); pad.squash(300); wand.pop = 1; Sfx.play('star'); cat.face('grin', 1.3); cat.hop(640); for (let i = 0; i <= 12; i++) G.after(i * .035, () => { const p = G.way(i / 12); Fx.sparkle(p[0], p[1], 2); glit.rub(p[0], p[1]); Fx.add({ k: K.star, x: p[0], y: p[1], vx: rnd(-160, 160), vy: -rnd(120, 320), g: 700, s0: 34, s1: 10, life: .8, vr: rnd(-5, 5), c: rgbOf(i * .42), z: 1 }); }); };
+    // 많이 문지를수록 신나요. 절마다 더 크게: 둘째는 꽃잎, 셋째는 별똥별까지
+    const cheer = d => {
+      if ((sum += d) < 620) return; sum = 0; const m = G.mid; W.dg = ((W.dg || 0) + 1) % 5; G.gleam(.5, .9); G.s.squash(300); cat.hop(520); wand.pop = 1; Sfx.ding(1 + W.dg); Fx.ring(m[0], m[1], 420, rgbOf(W.dg)); if (mode < 2) { pad.squash(240); pad.s.w0 += (W.dg % 2 ? .5 : -.5); }
+      if (slot) for (let i = 0; i < 7; i++) Fx.add({ k: K.petal, x: rnd(480, 1180), y: rnd(-40, 60), vx: rnd(-60, 60), vy: rnd(120, 260), g: 60, s0: rnd(38, 58), s1: 30, life: rnd(1.4, 2), vr: rnd(-3, 3), wob: 30, c: rgbOf(rnd(6)), z: 0, st: i * .04 }); if (slot > 1) spray(m[0], m[1], 14, 640);
+    };
+    const paint = (x, y, x0, y0) => {
+      const d = hyp(x - x0, y - y0), now = Clock.t; cat.look(x, y); wand.point(x, y); if ((step += d) > 110) { step = 0; if (Turn.on) Turn.tap(x, y); else Snd.jam(); }
+      let on = mode > 1; if (!mode) { G.rub(x, y, x0, y0); on = G.near; if (on) go = true; if (G.full) filled(); } else if (mode < 2) { on = glit.rub(x, y); if (d > 40) glit.rub((x + x0) / 2, (y + y0) / 2); }
+      if (!on) { if (now - tp > .05) { tp = now; const n = G.next(); if (n) Fx.add({ k: K.glow, x, y, vx: rnd(-120, 120), vy: rnd(-160, 40), to: n, s0: 44, s1: 20, life: .75, c: rgbOf(rnd(6)), add: true, z: 1 }); Fx.sparkle(x, y, 1); } return; }
+      cheer(d); const c = rgbOf(((G.last || 0) * .84 + G.hue) * 6 + 6); if (now - tp > .028) { tp = now; Fx.add({ k: chance(.45) ? K.star : K.glow, x: x + rnd(-22, 22), y: y + rnd(-22, 22), vx: rnd(-130, 130), vy: rnd(-210, -20), g: 420, dr: 1, s0: rnd(22, 40), s1: 8, life: rnd(.45, .8), vr: rnd(-5, 5), c: chance(.3) ? [1, 1, .9] : c, z: 1 }); } if (mode > 1) return;
+      if (d > 2) { G.s.poke(x, y, 46, .16); pad.s.poke(x, y, 24, .16); if (mode) G.fv = Math.min(9, (G.fv || 0) + d * .02); if (chance(.4)) { const w = wand.tip(); Fx.add({ k: K.glow, x: w[0], y: w[1], vx: rnd(-50, 50), vy: rnd(-60, 10), s0: 40, s1: 8, life: .5, c, add: true, z: 1 }); } if (now - tb > .24) { tb = now; Sfx.play('brush', { v: Snd.song ? .6 : .85 }); } }
     };
     const zone = keep(Hand.zone({ z: Z.item, hit: (x, y) => !cat.hit(x, y) && !W.cloud.hit(x, y), on: {
-      down(x, y, i) { who.set(i.id, [x, y]); paint(x, y, x, y); if (G.near) { Fx.ring(x, y, 150, [1, 1, .9]); if (cat.fc.n !== 'grin') cat.face('grin', .8); } else { Sfx.tap(); pad.s.poke(x, y, 260, .2); G.s.wobble(60); } }, move(x, y, i) { const p = who.get(i.id) || [x, y]; paint(x, y, p[0], p[1]); who.set(i.id, [x, y]); }, up(x, y, i) { who.delete(i.id); }, cancel(x, y, i) { who.delete(i.id); } } }));
-    // 고양이 발이 나타나 넷 가운데 하나만큼 스스로 그어요
-    const paw = async () => { const a = G.ahead(.26, 26), p = Spr.make('paw', { x: a[0][0] + 240, y: a[0][1] + 300, h: 130, z: Z.front, rot: -.15 }); Sfx.play('hop1'); cat.face('grin', 1.2); await p.to({ x: a[0][0] + 22, y: a[0][1] + 26 }, .38, ease.out); p.squash(260); let q = a[0]; await tween(.95, t => { const f = t * (a.length - 1), i = Math.min(a.length - 2, f | 0), x = lerp(a[i][0], a[i + 1][0], f - i), y = lerp(a[i][1], a[i + 1][1], f - i); p.x = x + 22; p.y = y + 26; p.rot = -.15 + wob(t * 14, .1); paint(x, y, q[0], q[1]); q = [x, y]; }); await p.to({ a: 0, y: p.y + 70, x: p.x + 50 }, .24, ease.in); Stage.remove(p); };
-    if (first) { quiet(say('ppi/wand', { line: true })); quiet(say('guide/draw', { line: true })); } else if (slot === 2) { quiet(say('ppi/go', { line: true })); quiet(say('guide/draw', { line: true })); } else quiet(say('guide/draw', { line: true }));
-    await Help.until(() => G.full, { wait: lazy([2.5, 5, 8]), say: 'guide/draw', hand: () => { const a = G.ahead(.34); return { kind: 'trace', from: a[0], points: a }; }, nudge: () => { lead.big = .6; lead.squash(-300); G.white = .25; Sfx.play('star', { v: .5 }); }, auto: helped(paw) });
-    zone.off(); run.off(); Snd.bed(null); F.go(1); cat.look(G.mid[0], G.mid[1]); quiet(lead.to({ y: lead.y - 90, h: 100, a: 0, rot: 3 }, .4, ease.out).then(() => Stage.remove(lead))); await G.finish();
-    // 다 그었다: 빛이 길을 따라 지나가고, 글자 이름을 불러요
-    quiet(say(NAME[k])); G.gleam(.55, .95); G.s.squash(-330); pad.squash(300); wand.pop = 1; Sfx.play('star'); cat.face('grin', 1.3); cat.hop(640); for (let i = 0; i <= 12; i++) G.after(i * .035, () => { const p = G.way(i / 12); Fx.sparkle(p[0], p[1], 2); Fx.add({ k: K.star, x: p[0], y: p[1], vx: rnd(-160, 160), vy: -rnd(120, 320), g: 700, s0: 34, s1: 10, life: .8, vr: rnd(-5, 5), c: rgbOf(i * .42), z: 1 }); }); await wait(.72);
+      down(x, y, i) { who.set(i.id, [x, y]); if (!Turn.on) Snd.jam(); paint(x, y, x, y); if (mode > 1) { const g = W.G; g.s.squash(200); g.white = .25; } else if (G.near || mode) { Fx.ring(x, y, 150, [1, 1, .9]); if (cat.fc.n !== 'grin') cat.face('grin', .8); } else { pad.s.poke(x, y, 260, .2); G.s.wobble(60); } }, move(x, y, i) { const p = who.get(i.id) || [x, y]; if (hyp(x - p[0], y - p[1]) < 5) return; paint(x, y, p[0], p[1]); who.set(i.id, [x, y]); }, up(x, y, i) { who.delete(i.id); }, cancel(x, y, i) { who.delete(i.id); } } }));
+    // 손이 없으면 요술봉이 노래에 맞춰 대신 써요. 만지면 바로 비켜요
+    const auto = keep(tick(() => { if (!N || Snd.song !== N || mode || who.size || Clock.t - Hand.t < 3.6) return; const r = (N.now() - N.at(l1)) / (N.P.b * 22); if (r <= 0) return; write(G, r); if (G.full) filled(); }));
+    // 쓱, 쓱, 쓱
+    const ssuk = (i, turn) => { cat.hop(400 + i * 60); G.s.squash(230); G.fv = Math.min(9, (G.fv || 0) + 2.5); if (mode < 2) pad.squash(120); wand.pop = Math.max(wand.pop, .6); if (i === 2) G.gleam(.5, .9); for (const p of who.values()) spray(p[0], p[1], 5 + slot * 3, 420); if (!turn) Sfx.play('brush', { v: .7 }); };
+    const song = async () => {
+      const t0 = Clock.t; await Clock.until(() => (go || Clock.t - t0 > (first ? 3 : 1.6)) && !Snd.cur || Clock.t - t0 > 4.5); const p = Snd.sing('ssuk', { order: W.ord, lines: LINE[slot], turns: [l2], layers: ['mel', 'bass', 'gtr', 'drum'].slice(0, slot + 2), intro: true, tail: false }); N = Snd.song; const P = Snd.turn('ssuk', l2), at = q => Clock.until(() => Snd.song !== N || N.now() >= N.at(l2, q)); let M = null; Stage.mood('sing'); cat.dance(true); G.flow(.5);
+      Snd.cues([...[l1, l2].flatMap(l => [4, 5, 6].map((q, i) => [N.at(l, q), () => ssuk(i, l === l2)])), [N.at(l1, 8), () => { cat.face('grin', 1); pad.s.w0 += .7; }], [N.at(l1, 10), () => { pad.s.w0 -= .9; }],
+        [P.t0 - .8, () => { quiet(Turn.go(P, { pal: cat, y: 92, r: 50, xs: [600, 730, 860], micX: 425, keep: [zone] })); }], [N.at(l2, 7.3), () => { if (!G.full) quiet(G.finish()); filled(); }], [N.at(l2, 8) - .1, () => { mode = 2; M = quiet(morph(G, T, at, glit)); }]]);
+      await p; if (!M) { mode = 2; if (!G.full) G.paint(); filled(); M = morph(G, T, at, glit); } await M; done = true;
+    };
+    quiet(first ? say('ppi/wand', { line: true }).then(() => go ? null : say('guide/draw', { line: true })) : say('guide/draw', { line: true })); quiet(song());
+    await Help.until(() => done, { wait: first ? [1, 2, 1e9] : [1.8, 3, 1e9], hand: () => { if (mode > 1) return null; const a = G.full ? Array.from({ length: 14 }, (_, i) => G.way(i / 13)) : G.ahead(.34); return { kind: 'trace', from: a[0], points: a }; }, nudge: () => { if (!mode) { lead.big = .6; lead.squash(-300); G.white = .25; } } });
+    // 노래가 끝나면 글자 이름과 장난감 이름을 나란히: "이응! 비눗방울!" 그리고 장난감에서 빛이 나와 색 하나가 돌아와요
+    zone.off(); auto.off(); glit.burst(); cat.dance(false); cat.look(null); G.flow(.3); G.on = { tap() { G.s.squash(260); T.beat(G, 0); call(G); } }; quiet(say(NAME[k])); quiet(say(T.say, { line: true })); if (first) quiet(say('ppi/back', { line: true })); cat.hop(600); await noteBack(slot, ...G.mid);
   }
 
   // ───────── 글자가 장난감이 되는 순간 ─────────
-  async function morph(G, T) {
+  // at(q)는 노래의 q박까지 기다리기. 8박 「비눗방울」에 빙글빙글 → 풀밭에 쿵 → 부품이 10·11·12박에 탁탁탁, 마지막 하나가 「됐다!」에 맞아요
+  async function morph(G, T, at, glit) {
     const { cat, wand } = W, m = G.mid; cat.look(G); G.flow(5); Sfx.play('sparkle'); G.size('H', G.H * .88, .34, ease.io, true); wand.point(m[0], m[1]);
     for (let i = 0; i < 34; i++) { const a = i / 34 * PI * 4, r = rnd(330, 470); Fx.add({ k: i % 3 ? K.glow : K.star, x: m[0] + Math.cos(a) * r, y: m[1] + Math.sin(a) * r * .8, vx: -Math.sin(a) * 700, vy: Math.cos(a) * 700, to: m, s0: i % 3 ? 62 : 36, s1: 18, life: rnd(.42, .6), st: i * .006, c: rgbOf(i), add: i % 3 > 0, vr: 6, z: 1, fin: .12, fout: .12 }); }
     await wait(.36); G.white = .95; Fx.rays(m[0], m[1]); Fx.ring(m[0], m[1], 560, [1, 1, .85]); Fx.ring(m[0], m[1], 380, CANDY[4]); spray(m[0], m[1], 16, 620); Sfx.whoosh(); wand.pop = 1; padUp(); G.z = T.z === undefined ? 2 : T.z; G.up = T.up || 0; cat.face('surprise', .6);
-    await G.move(T.x, T.floor || 735, { t: .56, hop: 150, h: T.h }); Sfx.play('thud', { v: .9 }); Stage.shake(4, .22); const b = Glyph.box(G.key), x0 = G.at(b[0], .9, {}).x, x1 = G.at(b[2], .9, {}).x; for (const x of [x0, x1]) { Fx.puff(x, 728, 3); Fx.leaves(x, 720, 4); } cat.hop(420);
-    for (const [id, o, s] of T.parts()) { await wait(.17); snap(G, id, o, s); } G.flow(.5); if (T.wake) T.wake(G); G.gleam(.8, .7); cat.face('grin', 1.4);
+    await G.move(T.x, T.floor || 735, { t: .5, hop: 150, h: T.h }); Sfx.play('thud', { v: .9 }); Stage.shake(4, .22); const b = Glyph.box(G.key), x0 = G.at(b[0], .9, {}).x, x1 = G.at(b[2], .9, {}).x; for (const x of [x0, x1]) { Fx.puff(x, 728, 3); Fx.leaves(x, 720, 4); } cat.hop(420);
+    const L = T.whole ? (([f, a, c, w, r]) => { G.part(...f); burnOn(G); return [[r], [a, c], [w]]; })(T.whole()) : T.parts().map(p => [p]);
+    for (let i = 0; i < L.length; i++) { await at(13 - L.length + i - .05); for (const [id, o, s] of L[i]) snap(G, id, o, s); if (i < L.length - 1) cat.hop(380); }
+    // 됐다!
+    const c = G.mid; G.flow(.5); if (T.wake) T.wake(G); G.gleam(.8, .9); G.white = .5; glit.burst(); Fx.rays(c[0], c[1]); Fx.ring(c[0], c[1], 520, [1, 1, .85]); spray(c[0], c[1], 14, 560); Sfx.play('star'); wand.pop = 1.2; cat.hop(860); cat.face('grin', 1.8); await at(13.4); if (G.alive) T.trick(G); cat.hop(560);
   }
-  // "이응! 비눗방울 됐어요!" 글자 이름과 장난감 이름을 나란히
-  const named = k => { quiet(say(NAME[k])); quiet(say(TOY[k].say, { line: true })); quiet(say('ppi/done', { line: true })); W.cat.hop(600); };
   // 글자를 누르면 제 이름을(노래나 다른 말이 있을 때는 조용히)
   const call = g => quiet(Snd.quip(NAME[g.key], 3));
   const puffs = (G, n, r = 1) => { for (let i = 0; i < n; i++) G.after(i * .09, () => { const p = G.mid; Fx.bubbles(p[0] + rnd(-40, 40) * r, p[1] + rnd(-30, 30), 2); }); };
@@ -3101,13 +3143,13 @@ const Ep2 = (() => {
     const { cat, cloud } = W; let want = 0, n = 0, last = -9; cat.on = { tap() { }, rub() { } }; G.on = { tap() { call(G); } }; const ready = quiet(A.ready());
     const tap = keep(Hand.any((x, y) => { if (cloud.hit(x, y) || Clock.t - last < .15) return; last = Clock.t; A.feel(); if (want <= n && want < 3) want++; })); quiet(say('guide/uptap', { line: true }));
     while (n < 3) { await Help.until(() => want > n, { wait: lazy(n ? undefined : [2, 4.2, 6.4]), hand: () => ({ kind: 'tap', from: A.spot() }), say: n ? null : 'guide/uptap', nudge: A.nudge || (() => { cat.nudge(); G.nudge(); }), auto: helped(() => { want = Math.max(want, n + 1); }) }); n++; if (n === 1) await ready; Sfx.ding(n); await A.step(n); }
-    tap.off(); await reach(); const cy = W.cy, cx = W.cx; await A.tumble(); quiet(say('ppi/fall')); quiet(wait(.9).then(() => { W.cx = cx > 480 ? 410 : W.cx0 || 410; W.cy = 172; })); cat.look(null); await wait(.35); cat.face('grin', 1.2); cat.on = {};
+    tap.off(); await reach(); await A.tumble(); quiet(say('ppi/fall')); quiet(wait(.9).then(() => { W.cx = W.cx0; W.cy = 172; })); cat.look(null); await wait(.35); cat.face('grin', 1.2); cat.on = {};
   }
 
   const flap = (G, id, base, amp) => keep(tick(() => { const p = G.parts.get(id), f = G.beatT > 0 ? 26 : 5; if (p) p.rot = base + wob(G.t * f, G.beatT > 0 ? amp : amp * .22); }));
   const TOY = {
     // ㅇ 비눗방울: 큰 방울 속에 들어가 둥실
-    o: { say: 'ppi/bubble', x: 905, h: 430, up: .34, show: [800, 352, 380], parts: () => [['film', { tex: tex('film'), h: .52, back: true }, 'bubpop1'], ['stick', { tex: tex('stick'), v: 1.03, h: .43, back: true }]], wake: G => puffs(G, 5), spout: G => G.mid,
+    o: { say: 'ppi/bubble', x: 905, h: 430, up: .34, show: [800, 352, 380], parts: () => [['film', { tex: tex('film'), h: .52, back: true }, 'bubpop1'], ['stick', { tex: tex('stick'), v: 1.03, h: .43, back: true }]], wake: G => puffs(G, 5),
       beat(G) { const f = G.parts.get('film'); if (f) f.kv += 5; const m = G.mid; Fx.bubbles(m[0], m[1] - 20, 2); }, trick(G) { const m = G.mid, b = Stage.add(new Bub({ x: m[0], y: m[1], vx: 40, vy: -150, r: 30, life: 1.5 })); quiet(tween(.6, k => { b.r = lerp(30, 130, k); }, ease.back)); Sfx.play('stretch'); },
       quest(G) {
         const { cat } = W, LV = [[290, 560], [262, 392], [286, 236]]; let bub = null; return {
@@ -3116,58 +3158,59 @@ const Ep2 = (() => {
           async tumble() { bub.pop(); cat.face('surprise', 1); await wait(.3); await land(); } };
       } },
     // 2 아기 오리: 등에 타고 톡마다 날갯짓
-    two: { say: 'ppi/duck', x: 700, h: 430, show: [800, 400, 390], parts: () => [['wing', { tex: tex('wing'), u: .60, v: .62, h: .27, ax: .10, ay: .30, rot: .1 }], ['beak', { tex: tex('beak'), u: .14, v: .34, h: .20 }], ['eye', { tex: tex('eye'), u: .385, v: .18, h: .115 }, 'bubpop2']], wake: G => { flap(G, 'wing', .1, .75); G.beatT = .7; Sfx.cry('duck'); }, spout: G => G.partAt('beak'),
+    two: { say: 'ppi/duck', x: 700, h: 430, show: [800, 400, 390], parts: () => [['wing', { tex: tex('wing'), u: .60, v: .62, h: .27, ax: .10, ay: .30, rot: .1 }], ['beak', { tex: tex('beak'), u: .14, v: .34, h: .20 }], ['eye', { tex: tex('eye'), u: .385, v: .18, h: .115 }, 'bubpop2']], wake: G => { flap(G, 'wing', .1, .75); G.beatT = .7; Sfx.cry('duck'); },
       beat(G) { G.beatT = .3; }, trick(G) { G.beatT = .8; G.s.wobble(300); Sfx.cry('duck', { v: .6 }); const p = G.partAt('beak'); Fx.hearts(p[0] - 20, p[1] - 20, 3); },
       quest(G) {
         const { cat } = W, LV = [566, 420, 296]; W.cx = 470; const seat = () => { const p = G.at(.52, Glyph.box('two')[1] + .02, {}); return [p.x, p.y]; };
         return { async ready() { quiet(G.move(355, 735, { t: .5, hop: 60, h: 290 })); cat.grow(205); await wait(.5); const p = seat(); await climb(p[0], p[1], { t: .4, hop: 120 }); cat.face('grin', .8); G.s.squash(300); W.rider = () => { const q = seat(); cat.s.cy += (q[1] - cat.floor) * .9; cat.floor = q[1]; cat.s.cx += (q[0] - cat.s.cx) * .3; }; }, spot: () => G.mid, feel() { G.beatT = .5; G.s.squash(200); },
           async step(n) { const x = [330, 296, 300][n - 1], m = midOf(G, x, LV[n - 1] + (Glyph.box('two')[3] - Glyph.box('two')[1]) / 2 * G.H); G.beatT = .7; Sfx.play('flap'); for (let i = 0; i < 5; i++) Fx.add({ k: K.petal, x: G.x + rnd(-50, 90), y: G.y + rnd(-20, 60), vx: rnd(-120, 120), vy: rnd(40, 160), g: 60, dr: 1.5, s0: 30, s1: 22, life: 1, vr: rnd(-3, 3), wob: 20, c: [1, .98, .86], z: 0 }); G.swim(m[0], m[1]); G.s.push(0, -300); if (n === 1) cat.look(W.star); await wait(n === 3 ? .7 : .46); },
-          async tumble() { Sfx.cry('duck'); G.beatT = 1.6; W.rider = null; cat.face('surprise', 1); cat.floor = 735; cat.s.push(60, -420); G.s.wobble(500); quiet(G.move(560, 735, { t: 1.25, hop: 40, h: 330 })); await land(); } };
+          async tumble() { Sfx.cry('duck'); G.beatT = 1.6; W.rider = null; cat.face('surprise', 1); cat.floor = 735; cat.s.push(60, -420); G.s.wobble(500); W.settle = quiet(G.move(560, 735, { t: 1.25, hop: 40, h: 330 })); await land(); } };
       } },
     // 3 나비 날개: 등에 메고 파닥
     three: { say: 'ppi/wing', x: 875, h: 430, show: [800, 400, 360], parts: () => [['moth', { tex: tex('moth'), u: .16, v: .46, h: .92 }]],
-      wake(G) { G.twin = { k: .02, k2: 1, gap: .02 }; quiet(tween(.45, k => { G.twin.k = Math.max(.02, k); }, ease.back)); G.flapOn = keep(tick(dt => { if (!G.twin || G.twin.k < .5 && G.t - (G.t0_ = G.t0_ || G.t) < .5) return; const f = G.beatT > 0 ? 22 : 4.2, a = .5 + .5 * Math.cos(G.t * f); G.twin.k = G.twin.k2 = lerp(G.beatT > 0 ? .42 : .8, 1, a); })); Sfx.play('flap'); }, spout: G => G.mid, shift: .34,
+      wake(G) { G.twin = { k: .02, k2: 1, gap: .02 }; quiet(tween(.45, k => { G.twin.k = Math.max(.02, k); }, ease.back)); G.flapOn = keep(tick(dt => { if (!G.twin || G.twin.k < .5 && G.t - (G.t0_ = G.t0_ || G.t) < .5) return; const f = G.beatT > 0 ? 22 : 4.2, a = .5 + .5 * Math.cos(G.t * f); G.twin.k = G.twin.k2 = lerp(G.beatT > 0 ? .42 : .8, 1, a); })); Sfx.play('flap'); }, shift: .34,
       beat(G) { G.beatT = .3; }, trick(G) { G.beatT = .9; G.s.push(0, -300); Sfx.play('flap'); for (let i = 0; i < 6; i++) Fx.add({ k: K.petal, x: G.x + rnd(-120, 160), y: G.y + rnd(-90, 90), vx: rnd(-80, 80), vy: rnd(-60, 60), g: 70, dr: 1, s0: 34, s1: 24, life: 1.3, vr: rnd(-3, 3), wob: 26, c: rgbOf(rnd(6)), z: 1 }); },
       quest(G) {
         const { cat } = W, LV = [[300, 560], [276, 400], [296, 248]]; return {
           async ready() { W.cx = 540; W.cy = 168; await leap(300, 735, { t: .45, hop: 80, h: 230 }); G.unpart('moth'); G.z = Z.pal - 1; const H = 285; G.size('H', H, .4, ease.io, true); const a = [G.s.cx, G.s.cy], t0 = Clock.t; const b = Glyph.box('three'); G.bind(() => { const k = ease.io(clamp((Clock.t - t0) / .42, 0, 1)), x = cat.s.cx + (G.s.ccx - b[0]) * G.H, y = cat.s.cy + (G.s.ccy - .47) * G.H - 6; return [lerp(a[0], x, k), lerp(a[1], y, k) - Math.sin(k * PI) * 130, cat.s.a]; }); quiet(tween(.42, k => { G.twin.gap = lerp(.02, .16, k); })); await wait(.44); Sfx.pop(); cat.s.squash(320); Fx.burst(cat.x, cat.y, 8); G.beatT = .6; feelers(true); }, spot: () => [cat.x, cat.y], feel() { G.beatT = .5; cat.s.squash(160); },
           async step(n) { G.beatT = .8; Sfx.play('flap'); cat.look(W.star); cat.swim(...LV[n - 1]); cat.s.push(0, -300); for (let i = 0; i < 4; i++) Fx.add({ k: K.glow, x: cat.x + rnd(-150, 150), y: cat.y + rnd(0, 120), vy: rnd(40, 140), s0: 50, s1: 10, life: .7, c: rgbOf(i), add: true, z: 0 }); await wait(n === 3 ? .75 : .48); },
-          async tumble() { cat.face('surprise', 1); G.beatT = 1.4; cat.spin(.5); await wait(.42); await land(); quiet(wait(.5).then(() => { feelers(false); G.bind(null); G.z = 2; return G.move(925, 735, { t: .75, hop: 160, h: 400 }); }).then(() => { quiet(tween(.3, k => { G.twin.gap = lerp(.16, .02, k); })); G.part('moth', TOY.three.parts()[0][1]); })); } };
+          async tumble() { cat.face('surprise', 1); G.beatT = 1.4; cat.spin(.5); await wait(.42); await land(); W.settle = quiet(wait(.5).then(() => { feelers(false); G.bind(null); G.z = 2; return G.move(925, 735, { t: .75, hop: 160, h: 400 }); }).then(() => { quiet(tween(.3, k => { G.twin.gap = lerp(.16, .02, k); })); G.part('moth', TOY.three.parts()[0][1]); })); } };
       } },
     // ㄱ 미끄럼틀: 사다리로 올라가 주르륵
-    giyeok: { say: 'ppi/slide', x: 760, h: 530, show: [800, 392, 400], parts: () => [['ladder', { tex: tex('ladder'), u: .20, v: .60, h: .70, back: true }, 'pop']], wake: G => { G.gleam(.7, 1); Sfx.play('slide', { v: .6 }); }, spout: G => G.mid,
+    giyeok: { say: 'ppi/slide', x: 760, h: 530, show: [800, 392, 400], parts: () => [['ladder', { tex: tex('ladder'), u: .20, v: .60, h: .70, back: true }, 'pop']], wake: G => { G.gleam(.7, 1); Sfx.play('slide', { v: .6 }); },
       beat(G, b) { if (b % 2 === 0) G.gleam(.5, .9); G.s.wobble(140); }, trick(G) { const s = Stage.add(roll(G, 'star', .95)); Sfx.play('slide', { v: .7 }); return s; },
       quest(G) {
         const { cat } = W, b = Glyph.box('giyeok'); W.cx = 455; W.cy = 178; return {
           ready: () => leap(440, 735, { t: .45, hop: 80, h: 232 }), spot: () => [cat.x, cat.y], nudge: () => cat.nudge(), feel() { cat.s.squash(180); G.s.wobble(120); },
           async step(n) { const p = n < 3 ? G.at(.20, [.74, .48][n - 1], {}) : G.at(.245, b[1], {}); Sfx.play('hop' + n); await climb(p.x, p.y + (n < 3 ? 26 : 4), { t: .36, hop: n < 3 ? 60 : 96 }, n > 2); G.s.poke(p.x, p.y, 200); cat.look(W.star); await wait(.06); },
           async tumble() { await down(G); await thump(); } };
-      }, stunt(G) { return { async back() { const b = Glyph.box('giyeok'); let p = G.at(.20, .5, {}); await climb(p.x, p.y + 20, { t: .34, hop: 170 }, false); p = G.at(.245, b[1], {}); await climb(p.x, p.y + 4, { t: .28, hop: 80 }); }, async go() { await down(G); W.cat.s.squash(380); Fx.puff(W.cat.x, 730, 4); Fx.leaves(W.cat.x, 715, 5); }, spot: () => [W.cat.x, W.cat.y] }; } },
+      } },
     // ㄴ 통통 의자
-    nieun: { say: 'ppi/chair', x: 590, h: 480, show: [800, 392, 400], parts: () => [['seat', { img: 'pillow', u: .575, v: .655, h: .24, sx: 1.62, sy: .62 }, 'squish1']], wake: G => { const p = G.parts.get('seat'); if (p) p.kv = 7; Sfx.boing(); }, spout: G => G.mid,
+    nieun: { say: 'ppi/chair', x: 590, h: 480, show: [800, 392, 400], parts: () => [['seat', { img: 'pillow', u: .575, v: .655, h: .24, sx: 1.62, sy: .62 }, 'squish1']], wake: G => { const p = G.parts.get('seat'); if (p) p.kv = 7; Sfx.boing(); },
       beat(G) { const p = G.parts.get('seat'); if (p) p.kv -= 4; G.s.squash(150); }, trick(G) { Sfx.boing({ v: .8 }); return Stage.add(bounce(G)); },
       quest(G) {
         const { cat } = W; W.cx = 440; W.cy = 176; const seat = () => { const p = G.at(.60, .60, {}); return [p.x, p.y + 6]; }; let hang = false; return {
           async ready() { const p = seat(); await leap(p[0], p[1], { t: .6, hop: 190, h: 222 }); press(G); Sfx.play('squish2'); }, spot: () => [cat.x, cat.y], nudge: () => { cat.nudge(); press(G, 5); }, feel() { cat.s.squash(200); press(G, 4); },
           async step(n) { cat.look(W.star); cat.s.squash(420); press(G); await wait(.09); const v = [820, 1080, 1290][n - 1]; cat.s.squash(-260); cat.s.setV(0, -v); Sfx.boing(); Fx.ring(cat.x, cat.floor, 200, [1, 1, .9]); if (n < 3) { await wait(v / 1250 * .88); press(G); } else { await wait(v / 2500 - .03); const x = cat.s.cx, y = cat.s.cy; hang = true; cat.s.setV(0, 0); cat.swim(x, y); } },
           async tumble() { cat.face('surprise', 1); await wait(.3); cat.swim(null); loose(cat); const p = seat(); await Clock.until(() => cat.s.cy + cat.s.foot > p[1] - 14); press(G); Sfx.boing(); const x = cat.s.cx, y = cat.s.cy; cat.floor = 735; await glide(cat, .62, k => [lerp(x, 905, k), lerp(y, 735 - cat.s.foot, k * k) - Math.sin(k * PI) * 170, k * PI * 2 * (k < .97 ? 1 : 1)]); cat.s.a = 0; await thump(); } };
-      }, stunt(G) { let n = 0; return { async back() { const p = G.at(.60, .60, {}); await climb(p.x, p.y + 6, { t: .5, hop: 190 }); press(G); }, async go() { const c = W.cat; press(G); c.s.squash(420); await wait(.08); const v = [900, 1060, 960][n % 3]; c.s.squash(-260); c.s.setV(0, -v); Sfx.boing(); if (n++ % 2) { await wait(.06); c.sp = { t: 0, T: v / 1250 * .8, a: 0, d: n % 4 > 1 ? 1 : -1 }; } await wait(v / 1250 * .92); press(G); }, spot: () => [W.cat.x, W.cat.y], stay: true }; } },
+      } },
     // ㅁ 선물 상자: 까꿍 하고 솟아올라요
-    mieum: { say: 'ppi/box', x: 640, h: 470, z: Z.item, show: [800, 400, 380], parts: () => [['wrap', { tex: tex('wrap'), h: .56, back: true }, 'squish1'], ['bow', { img: 'bow', u: .19, v: .085, h: .27, rot: -.3 }]], wake: G => { G.s.wobble(300); Sfx.play('lidopen'); }, spout: G => G.mid,
+    mieum: { say: 'ppi/box', x: 640, h: 470, z: Z.item, show: [800, 400, 380], parts: () => [['wrap', { tex: tex('wrap'), h: .56, back: true }, 'squish1'], ['bow', { img: 'bow', u: .19, v: .085, h: .27, rot: -.3 }]], wake: G => { G.s.wobble(300); Sfx.play('lidopen'); },
       beat(G) { const p = G.parts.get('bow'); if (p) { p.kv += 4; p.rot = wob(G.t * 9, .2); } G.s.squash(140); }, trick(G) { Sfx.play('lidopen'); const p = G.at(.5, .1, {}); for (let i = 0; i < 12; i++) Fx.add({ k: pick([K.star, K.heart, K.ball]), x: p.x, y: p.y, vx: rnd(-240, 240), vy: -rnd(360, 640), g: 900, s0: rnd(34, 50), s1: 22, life: rnd(.9, 1.3), vr: rnd(-4, 4), c: rgbOf(i), z: 1 }); },
       quest(G) {
         const { cat } = W; W.cx = 440; W.cy = 178; const edge = () => topY(G), fy = v => edge() + v * cat.H; const rise = (v, t = .24) => { const y = fy(v); return cat.go(cat.s.cx, y - cat.s.foot, { t, e: ease.back, rest: y }); }; return {
           async ready() { await leap(G.x, 700, { t: .66, hop: 330, h: 228 }); Sfx.thud({ v: .7 }); G.s.squash(420); G.parts.get('bow').kv = 9; }, spot: () => { const p = G.at(.5, .16, {}); return [p.x, p.y]; }, nudge: () => { G.nudge(); G.parts.get('bow').kv = 7; }, feel() { G.s.squash(220); G.parts.get('bow').kv += 5; },
           async step(n) { G.s.squash(340); Sfx.play(n < 3 ? 'lidopen' : 'boing'); if (n < 3) { await rise([.60, .34][n - 1]); cat.face(n === 1 ? 'surprise' : 'grin', .7); cat.look(W.star); await wait(.16); } else { const p = G.at(.5, .1, {}); spray(p.x, p.y, 14, 420); await rise(.02, .2); cat.swim(cat.s.cx - 14, 214); cat.s.push(0, -520); await wait(.42); } },
           async tumble() { cat.face('surprise', 1); await wait(.3); cat.swim(null); loose(cat); cat.floor = 700; await Clock.until(() => cat.s.cy + cat.s.foot > 640); Sfx.thud(); Stage.shake(5, .25); G.s.squash(620); const p = G.at(.5, .1, {}); spray(p.x, p.y, 18, 460); Fx.puff(p.x, p.y, 6); G.unpart('bow'); await wait(.42); cat.wear('bow', { h: .30, dy: .02 }); await rise(.42); cat.face('grin', 1.4); dizzy(1.2); } };
-      }, stunt(G) { let first = true; return { async back() { const c = W.cat, y = topY(G) + .9 * c.H; if (Math.abs(c.x - G.x) > 60) await c.move(G.x, 700, { t: .55, hop: 330 }); await c.go(G.x, y - c.s.foot, { t: .2, rest: y }); }, async go() { const c = W.cat, y = topY(G) + .16 * c.H, p = G.at(.5, .1, {}); G.s.squash(420); Sfx.play('lidopen'); Sfx.boing({ v: .7 }); spray(p.x, p.y, 8, 380); c.face('grin', .8); await c.go(G.x + rnd(-30, 30), y - c.s.foot - 60, { t: .24, e: ease.back, rest: y }); await wait(.34); }, spot: () => { const p = G.at(.5, .16, {}); return [p.x, p.y]; } }; } },
+      } },
     // 1 로켓
-    one: { say: 'ppi/rocket', x: 800, floor: 700, h: 480, show: [800, 432, 350], parts: () => [], whole: () => [['flame', { tex: tex('flame'), v: .945, h: .32, ay: 0, back: true, hide: true }], ['finL', { img: 'fin', u: .355, v: .80, h: .17, rot: -1.18, back: true }], ['finR', { img: 'fin', u: .645, v: .80, h: .17, rot: 1.18, flip: true, back: true }], ['window', { img: 'window', v: .36, h: .155 }], ['roof', { img: 'roof', v: .055, h: .215 }]], spout: G => G.mid,
+    one: { say: 'ppi/rocket', x: 800, floor: 700, h: 480, show: [800, 432, 350], parts: () => [], whole: () => [['flame', { tex: tex('flame'), v: .945, h: .32, ay: 0, back: true, hide: true }], ['finL', { img: 'fin', u: .355, v: .80, h: .17, rot: -1.18, back: true }], ['finR', { img: 'fin', u: .645, v: .80, h: .17, rot: 1.18, flip: true, back: true }], ['window', { img: 'window', v: .36, h: .155 }], ['roof', { img: 'roof', v: .055, h: .215 }]],
       beat(G) { fire(G, .3); }, trick(G) { fire(G, 1.1); Sfx.whoosh({ v: .8 }); const s = G.sw; if (s) { const y = s.y; s.y = y - 170; quiet(wait(.75).then(() => { if (G.sw) G.sw.y = y; })); } } },
   };
   const press = (G, k = 9) => { const p = G.parts.get('seat'); if (p) p.kv = -k; G.s.squash(k * 24); };
   const fire = (G, t) => { const p = G.parts.get('flame'); if (p) { p.hide = false; p.till = G.t + t; } };
   const burn = (G, dt) => { const p = G.parts.get('flame'); if (!p || p.hide) return; if (p.till && G.t > p.till) { p.hide = true; return; } p.sy = 1 + wob(G.t * 41, .14) + wob(G.t * 27, .1); p.sx = 1 + wob(G.t * 33, .1); if (chance(dt * 34)) { const q = G.at(.5, 1.05, {}); Fx.add({ k: chance(.5) ? K.star : K.glow, x: q.x + rnd(-14, 14), y: q.y, vx: rnd(-60, 60) - Math.sin(G.s.a) * -260, vy: Math.cos(G.s.a) * rnd(200, 380), s0: rnd(26, 46), s1: 8, life: rnd(.4, .7), vr: rnd(-4, 4), c: pick([[1, .8, .3], [1, .55, .3], [1, .95, .7]]), z: 0 }); } };
+  const burnOn = G => { if (G.burnt) return; G.burnt = true; keep(tick(dt => { if (G.alive) burn(G, dt); })); };
   function feelers(on) { if (W.feel) { Stage.remove(W.feel); W.feel = null; } if (!on) return; const c = W.cat; W.feel = Stage.add({ z: Z.pal + 2, draw() { const p = c.pt('f'), h = c.H * .24; GLK.spr(tex('feel'), p.x, p.y + h * .1, h * 260 / 170, h, { ay: 1, rot: c.s.a + wob(W.t * 5, .06) }); } }); }
   // ㄱ을 타고 내려가기: 위를 스르륵 → 모퉁이를 돌아 → 기둥 바깥을 주르륵 → 풀밭에 폴짝
   function down(G) {
@@ -3180,21 +3223,13 @@ const Ep2 = (() => {
 
   // ───────── 장면 ─────────
   // 장면이 시작될 때의 [돌아온 음표 수, 색, 분위기, 별이 있는 곳]. 앞 장면을 건너뛰어도 여기서 맞춰요
-  const BASE = { open: [3, 3, 'day', 'wand'], lose: [3, 3, 'sing', 'wand'], trace1: [0, 0, 'stop', 'cloud'], toy1: [0, 0, 'stop', 'cloud'], line1: [0, 0, 'stop', 'cloud'], trace2: [1, 1, 'day', 'cloud'], toy2: [1, 1, 'day', 'cloud'], line2: [1, 1, 'day', 'cloud'], trace3: [2, 2, 'day', 'cloud'], rocket: [2, 2, 'day', 'cloud'], fly: [2, 2, 'day', 'free'], line3: [2, 2, 'day', 'hug'], show: [3, 3, 'day', 'hug'], finale: [3, 3, 'day', 'wand'], sleep: [3, 3, 'day', 'wand'] };
+  const BASE = { open: [3, 3, 'day', 'wand'], lose: [3, 3, 'sing', 'wand'], trace1: [0, 0, 'stop', 'cloud'], toy1: [1, 1, 'day', 'cloud'], trace2: [1, 1, 'day', 'cloud'], toy2: [2, 2, 'day', 'cloud'], trace3: [2, 2, 'day', 'cloud'], rocket: [3, 3, 'day', 'cloud'], fly: [3, 3, 'day', 'free'], land: [3, 3, 'day', 'hug'], show: [3, 3, 'day', 'hug'], finale: [3, 3, 'day', 'wand'], sleep: [3, 3, 'day', 'wand'] };
   function set(name, jump) {
     const w = W, [n, lv, mood, at] = BASE[name], sky = name === 'fly', T = jump ? 0 : 1; w.notes.forEach((q, i) => { const on = i < n; if (q.has !== on) { q.has = on; Object.assign(q, on ? { gray: 0, lit: 0, a: 1 } : { gray: 1, lit: 0, a: 1 }); } });
     if (!sky && Stage.level !== lv) quiet(Stage.color(lv, 640, 300, T)); if (!sky) Stage.mood(mood, T); w.cat.dance(false);
     if (at === 'cloud' && w.at !== 'cloud') { w.at = 'cloud'; w.star.hide = false; w.star.h = 92; w.star.jv = 0; w.star.j = 0; w.wand.star = false; } if (at === 'hug' && w.at !== 'hug') hug(); if (at === 'wand' && w.at !== 'wand') { w.at = 'wand'; w.star.hide = true; w.wand.star = true; w.cat.unpart('별'); }
   }
   const hug = () => { W.at = 'hug'; W.star.hide = true; W.wand.star = false; W.wand.hide = true; W.cat.part('별', { img: 'star', u: .533, v: .765, h: .335, sway: 4 }); };
-
-  // 노래 몇 줄. o.now가 그동안의 할 일
-  async function verse(slot, o) {
-    const { cat } = W, L = LINE[slot], p = Snd.sing('ssuk', { order: W.ord, lines: L, layers: o.layers, intro: !!o.intro, tail: false }), N = Snd.song; Stage.mood('sing'); cat.dance(true); const G = W.G, T = TOY[W.ord[slot]]; if (G) { G.flow(1.6); G.hopOn = true; } const bt = keep(Snd.onBeat(n => { if (G && G.alive) G.s.squash(n % 2 ? 70 : 120); W.cloud.squash(60); if (n === (o.intro ? 2 : 0) && o.nudge) o.nudge(); if (o.beat) o.beat(n); }));
-    if (N) Snd.cues([...L.flatMap(l => [4, 5, 6].map(q => [N.at(l, q), () => { cat.hop(420 + q * 30); if (G && G.alive) { G.s.squash(220); if (q === 6) G.gleam(.5, .9); } }])),   /* 쓱쓱쓱마다 폴짝폴짝폴짝 */ [N.at(L[1], 8), () => { cat.hop(660); cat.face('grin', 1); if (G && G.alive) { G.hop(520); T.beat(G, 0); } }]]);
-    // 도움 손가락: 한 절이 17초지만 1편처럼 빨리. 방금까지 손이 없었으면 바로, 놀던 아이면 조금 뒤에
-    await Help.until(() => !Snd.song, { wait: Clock.t - Hand.t > 6 ? [.9, 1.5, 1e9] : [2, 4, 1e9], hand: o.hand, nudge: o.nudge }); await p; bt.off(); cat.dance(false); if (G && G.alive) G.flow(.3);
-  }
 
   async function open() {
     const { cat, wand } = W, dust = keep(tick(() => { if (!wand.star) return; const p = wand.tip(); if (chance(.7)) Fx.add({ k: chance(.5) ? K.star : K.glow, x: p[0], y: p[1], vx: rnd(-90, 90), vy: rnd(-120, 40), g: 260, s0: rnd(22, 44), s1: 8, life: rnd(.5, 1), vr: rnd(-4, 4), c: rgbOf(rnd(6)), z: 1 }); }));
@@ -3212,38 +3247,15 @@ const Ep2 = (() => {
     quiet(wait(.9).then(() => { cat.look(null); }));
   }
 
-  const toyScene = slot => async () => {
-    const k = W.ord[slot], T = TOY[k]; let G = W.G; Snd.bed(slot ? ['bass', 'gtr'] : ['bass']); if (!G || G.key !== k || !G.full || W.pad.hide) { toHome(); G = await padDown(k); G.paint(); await wait(.2); } const N = morph(G, T); await N; named(k); await wait(.5); await quest(G, T.quest(G));
-  };
-  // 앞 장면 없이 바로 열렸을 때: 다 된 장난감을 풀밭에
+  const toyScene = slot => async () => { const G = await ready(slot); await quest(G, TOY[W.ord[slot]].quest(G)); };
+  // 다 된 장난감. 앞 장면 없이 바로 열렸으면 풀밭에 만들어 놓아요
   async function ready(slot) {
-    const k = W.ord[slot], T = TOY[k]; let G = W.G; if (G && G.key === k && G.full && W.pad.hide) return G; if (G) Stage.remove(G); W.pad.hide = true; G = W.G = await Glyph.make(k, { x: T.x, floor: T.floor || 735, h: T.h, z: T.z === undefined ? 2 : T.z }); G.up = T.up || 0; G.paint(); for (const [id, o] of T.parts()) G.part(id, { ...o, now: true }); if (T.wake) T.wake(G); return G;
+    const k = W.ord[slot], T = TOY[k]; let G = W.G; if (G && G.key === k && G.full) return G; if (G) Stage.remove(G); W.pad.hide = true; G = W.G = await Glyph.make(k, { x: T.x, floor: T.floor || 735, h: T.h, z: T.z === undefined ? 2 : T.z }); G.up = T.up || 0; G.paint(); for (const [id, o] of [...T.parts(), ...(T.whole ? T.whole() : [])]) G.part(id, { ...o, now: true }); if (T.wake) T.wake(G); if (k === 'one') burnOn(G); return G;
   }
 
-  // 첫 두 줄: 장난감에서 보글보글 나오는 방울 터뜨리기
-  async function line1() {
-    const G = await ready(0), T = TOY[W.ord[0]], { cat } = W, B = []; cat.on = {}; const m = [cat.x, cat.y - 60]; quiet(say('ppi/back', { line: true })); await noteBack(0, m[0], m[1]); W.rider = null; quiet(toHome(300)); if (G.H > 340 || W.ord[0] === 'o') { } else if (W.ord[0] === 'two') quiet(G.move(860, 735, { t: .6, hop: 60, h: 400 }));
-    let i = 0; const IN = [[K.star, [1, .85, .3]], [K.heart, [1, .5, .65]], [K.note, [.5, .5, 1]], [K.star, [.5, .9, .6]], [K.petal, [1, .6, .75]]], blow = () => {
-      for (let j = B.length - 1; j >= 0; j--) if (!B[j].alive) B.splice(j, 1); if (B.length > 6) return; const p = T.spout(G), r = [74, 92, 66, 84][i % 4], [x, y] = [[560, 330], [1010, 300], [440, 430], [780, 200], [1100, 450], [610, 520], [930, 500]][i % 7], b = Stage.add(new Bub({ x: p[0], y: p[1], r: 20, tapme: true, in: IN[i % 5], life: 5.2, z: Z.item + 2 })); b.on = { down() { if (!b.alive) return; Snd.jam(); b.pop(); cat.look(b); cat.hop(300); W.popped = (W.popped || 0) + 1; } }; i++; B.push(b); quiet(tween(.5, k => { b.r = lerp(20, r, k); }, ease.back)); quiet(tween(1.6, k => { if (b.alive) { b.x = lerp(p[0], x, k); b.y = lerp(p[1], y, k) - Math.sin(k * PI) * 40; } }, ease.out).then(() => { b.vx = rnd(-14, 14); b.vy = -9; }));
-    }; const live = () => B.filter(b => b.alive && b.life < 4.6).sort((a, b) => a.life - b.life)[0];
-    await verse(0, { layers: ['mel', 'bass'], intro: true, beat: n => { if (n % 2 === 0) { blow(); if (T.beat) T.beat(G, n); } else if (B.filter(b => b.alive).length < 4) blow(); }, hand: () => { const b = live(); return b ? { kind: 'tap', from: [b.x, b.y] } : null; }, nudge: () => { const b = live(); b && b.squash(500); } });
-    for (const b of B) if (b.alive) { b.life = rnd(.05, .6); } await wait(.25);
-  }
-
-  // 둘째 두 줄: 고양이 밀기(미끄럼틀·의자·상자를 한 번 더)
-  async function line2() {
-    const G = await ready(1), k = W.ord[1], T = TOY[k], { cat } = W; if (Math.abs(cat.H - 230) > 30) cat.grow(230); await noteBack(1, cat.x, cat.y - 40); const A = T.stunt(G); let busy = true, want = 0, on = true; cat.look(null);
-    const run = async () => { await A.back(); busy = false; while (on) { await Clock.until(() => want > 0 || !on); if (!on) break; want = 0; busy = true; await A.go(); if (!A.stay) await A.back(); busy = false; } };
-    const tap = keep(Hand.any((x, y) => { if (W.cloud.hit(x, y)) return; Snd.jam(); if (busy) { cat.s.squash(120); want = Math.min(want + 1, 1); } else want = 1; })); cat.on = { tap() { }, rub() { } }; G.on = { tap() { } }; quiet(run()); let idle = 0; const self = keep(Snd.onBeat(n => { if (n % 4 === 0 && !busy && ++idle > 1) { idle = 0; want = 1; } if (busy) idle = 0; }));
-    await verse(1, { layers: ['mel', 'bass', 'gtr'], hand: () => ({ kind: 'tap', from: A.spot() }), nudge: () => { cat.s.squash(-200); G.nudge(); } }); on = false; tap.off(); self.off(); cat.on = {}; await Clock.until(() => !busy); Stage.mood('day');
-  }
-
-  // 로켓: 모자, 날개, 창을 톡톡톡 → 꾹 눌러 슝
+  // 로켓: 꾹 눌러 슝
   async function rocket() {
-    const { cat, wand } = W, T = TOY.one; let G = W.G; Snd.bed(['bass', 'gtr']); if (!G || G.key !== 'one' || !G.full || W.pad.hide) { toHome(); G = await padDown('one'); G.paint(); await wait(.2); } quiet(toHome(300, 205));
-    const [flame, finL, finR, win, roof] = T.whole(), mk = (key, x, h) => Item.make(key, { x, floor: 742, h, z: Z.item, soft: .08 }); await morph(G, T); const it = await Promise.all([mk('roof', 410, 124), mk('fin', 607, 110), mk('window', 1050, 124)]); it.forEach((a, i) => { a.on = { tap() { } }; quiet(a.enter('pop', .3 + i * .08)); Fx.puff(a.x, 735, 3); }); Sfx.pop(); let want = 0, n = 0, last = -9; const tap = keep(Hand.any((x, y) => { if (W.cloud.hit(x, y) || Clock.t - last < .15) return; last = Clock.t; G.s.squash(160); if (it[n] && it[n].alive) it[n].squash(200); if (want <= n && want < 3) want++; }));
-    cat.on = { tap() { } }; G.on = { tap() { } }; quiet(say('guide/uptap', { line: true })); while (n < 3) { await Help.until(() => want > n, { wait: lazy(), say: n ? null : 'guide/uptap', hand: () => ({ kind: 'tap', from: [it[n].x, it[n].y] }), nudge: () => it[n].nudge(), auto: helped(() => { want = Math.max(want, n + 1); }) }); const a = it[n]; n++; quiet(say('guide/n' + n)); Sfx.ding(n); Sfx.play('whoosh', { v: .7 }); const to = () => { const p = G.at(.5, n === 1 ? .055 : n === 2 ? .80 : .36, {}); return [p.x, p.y]; }; cat.look(a); a.squash(-200); await a.go(to()[0], to()[1], { t: .34, arc: 170, spin: n === 2 ? 1 : 0, to, e: ease.in2, K1: [.83, .74, .6][n - 1], rest: null }); Stage.remove(a); if (n === 1) snap(G, ...roof); else if (n === 2) { snap(G, ...finL); snap(G, ...finR); } else snap(G, ...win); G.s.squash(360); Stage.shake(3, .15); cat.hop(360); }
-    tap.off(); G.part(...flame).hide = true; keep(tick(dt => { if (G.alive) burn(G, dt); })); quiet(say(NAME.one, { line: true })); quiet(say('ppi/rocket', { line: true })); quiet(say('ppi/done', { line: true })); quiet(say('guide/hold', { line: true })); G.gleam(.6, 1); wand.hide = true; cat.size('H', 205, .36, ease.io, true);
+    const { cat, wand } = W, G = await ready(2); Snd.bed(['bass', 'gtr']); G.on = { tap() { } }; cat.on = { tap() { } }; quiet(say('ppi/go', { line: true })); quiet(say('guide/hold', { line: true })); G.gleam(.6, 1); wand.hide = true; cat.size('H', 205, .36, ease.io, true);
     // 고양이가 로켓 옆구리에 매달려요(얼굴이 가리지 않게 바깥쪽)
     const side = () => { const p = G.at(.5, .60, {}), a = G.s.a, d = cat.s.w * .5 + 8; return [p.x - Math.cos(a) * d, p.y - Math.sin(a) * d, a - .06]; }; const s0 = side(); await cat.go(s0[0], s0[1], { t: .42, arc: 170, to: side, rest: null }); G.s.squash(260); G.s.wobble(-200); Sfx.play('squish2'); cat.face('grin', 1); W.rider = dt => { const p = side(); stick(cat, p[0], p[1], p[2], dt); };
     let dn = false, pow = 0, short = 0, go = false, sm = 0, roll = null; const up = () => { if (!dn || go) return; dn = false; if (roll) roll.stop(.1); if (pow > .36 || short) { go = true; return; } short++; pow = 0; G.s.press = 0; G.s.squash(-300); G.s.push(0, -420); fire(G, .22); Sfx.play('fart3'); Fx.puff(G.x, 712, 6); cat.face('surprise', .6); };
@@ -3257,7 +3269,7 @@ const Ep2 = (() => {
   async function fly() {
     const { cat, wand, star } = W; let G = W.G; const C = [], ST = [], side = () => { const p = G.at(.5, .60, {}), a = G.s.a, d = cat.s.w * .44 + 6; return [p.x - Math.cos(a) * d, p.y - Math.sin(a) * d, a - .06]; }; let bow = null, T = 0, x = 640, y = 1080, vx = 0, vy = 0, tx = 640, ty = 470, seen = 0, touch = -9, caught = false, slow = 1, coming = false, got = 0; const ring = [];
     await Stage.wipe('cloud', async () => {
-      Fx.clear(); W.notes.forEach(n => { n.hide = true; }); W.cloud.hide = true; W.pad.hide = true; star.hide = true; W.at = 'free'; W.sky = true; wand.hide = true; wand.star = false; if (!G || G.key !== 'one' || !G.full) { if (G) Stage.remove(G); G = W.G = await Glyph.make('one', { x: 640, floor: 1200, h: 330, z: 9 }); G.paint(); for (const [id, o] of TOY.one.whole()) G.part(id, { ...o, now: true }); keep(tick(dt => { if (G.alive) burn(G, dt); })); }
+      Fx.clear(); W.notes.forEach(n => { n.hide = true; }); W.cloud.hide = true; W.pad.hide = true; star.hide = true; W.at = 'free'; W.sky = true; wand.hide = true; wand.star = false; if (!G || G.key !== 'one' || !G.full) { if (G) Stage.remove(G); G = W.G = await Glyph.make('one', { x: 640, floor: 1200, h: 330, z: 9 }); G.paint(); for (const [id, o] of TOY.one.whole()) G.part(id, { ...o, now: true }); } burnOn(G);
       G.z = 9; G.stay(); G.wall = cat.wall = false; G.shade = 0; G.size('H', 340, .01); cat.size('H', 190, .01); cat.swim(null); G.bind(() => [x, y, clamp(vx * .0009, -.42, .42) + wob(T * 2, .03)]); W.rider = dt => { const p = side(); stick(cat, p[0], p[1], p[2], dt); }; cat.ground = 1e5; await Stage.bg('fly'); Stage.color(3, 640, 400, 0); Stage.mood('day', 0);
       for (let i = 0; i < 9; i++) { const d = i / 8, c = Spr.make(i === 5 ? 'cloud_face' : i % 2 ? 'cloud_wide' : 'cloud_small', { x: [160, 1120, 420, 900, 640, 60, 1230, 300, 1000][i], y: rnd(GLK.vy - 60, GLK.vy + GLK.vh + 60), h: lerp(80, 230, d), z: Z.far + (d > .55 ? 1 : 0), a: lerp(.6, .97, d) }); c.v = lerp(110, 330, d); C.push(c); }
       for (let i = 0; i < 15; i++) { const s = Spr.make('star', { x: 640 + Math.sin(i * 1.9) * 380, y: -140 - i * 185, h: 64, z: Z.prop }); s.v = 330; ST.push(s); }
@@ -3282,38 +3294,15 @@ const Ep2 = (() => {
     ring.splice(0).forEach((s, i) => G.after(.1 + i * .07, () => { s.hide = true; const a = Math.atan2(s.y - cat.y, s.x - cat.x); out(a, 185, 3, 300, { c: CANDY[i % 6] }); Fx.ring(cat.x + Math.cos(a) * 185, cat.y + Math.sin(a) * 185, 130, [1, 1, .9]); })); await wait(1.75); run.off(); off.push({ off() { } }); W.after = () => { for (const c of C) Stage.remove(c); for (const s of ST) Stage.remove(s); if (bow) Stage.remove(bow); };
   }
 
-  // 풀밭으로 살랑살랑 내려와 마지막 두 줄: 로켓을 톡 하면 슝 솟아 구름을 콩! 구름도 톡 하면 꽃잎이 내리고, 내려앉은 데마다 꽃이 피어요
-  async function line3() {
-    const { cat, wand, star, cloud } = W; let G = W.G, c2, c3, land_ = false; const X = 830, Y0 = Math.min(0, GLK.vy) - 330, P = { x: 700, y: Y0, a: 0 };
+  // 풀밭으로 살랑살랑 내려와 폴짝. 바로 마법 쇼로 이어져요
+  async function land_() {
+    const { cat, star, cloud } = W; let G = W.G; const X = 830, Y0 = Math.min(0, GLK.vy) - 330, P = { x: 700, y: Y0, a: 0 };
     await Stage.wipe('cloud', async () => {
-      Fx.clear(); if (W.after) { W.after(); W.after = null; } W.sky = false; W.notes.forEach(n => { n.hide = false; }); cloud.hide = false; cloud.x = W.cx = 330; cloud.y = W.cy = 170; star.hide = true; await Stage.bg('land'); Stage.color(2, 640, 400, 0); if (!G || G.key !== 'one') { if (G) Stage.remove(G); W.pad.hide = true; G = W.G = await Glyph.make('one', { x: 640, floor: 735, h: 340, z: 9 }); G.paint(); for (const [id, o] of TOY.one.whole()) G.part(id, { ...o, now: true }); keep(tick(dt => { if (G.alive) burn(G, dt); })); }
-      if (W.at !== 'hug') hug(); G.z = 9; G.wall = cat.wall = false; cat.size('H', 200, .01); G.bind(() => [P.x, P.y, P.a]); W.rider = dt => { const p = G.at(.5, .60, {}), a = G.s.a, d = cat.s.w * .44 + 6; stick(cat, p.x - Math.cos(a) * d, p.y - Math.sin(a) * d, a - .06, dt); }; cat.ground = 735; c2 = Spr.make('cloud_small', { x: 560, y: 110, h: 118, z: Z.far }); c3 = Spr.make('cloud_wide', { x: 800, y: 175, h: 132, z: Z.far }); c2.hx = 560; c2.hy = 110; c3.hx = 800; c3.hy = 175;
+      Fx.clear(); if (W.after) { W.after(); W.after = null; } W.sky = false; W.notes.forEach(n => { n.hide = false; }); cloud.hide = false; cloud.x = W.cx = 330; cloud.y = W.cy = 170; star.hide = true; await Stage.bg('land'); Stage.color(3, 640, 400, 0); if (!G || G.key !== 'one') { if (G) Stage.remove(G); W.pad.hide = true; G = W.G = await Glyph.make('one', { x: 640, floor: 735, h: 340, z: 9 }); G.paint(); for (const [id, o] of TOY.one.whole()) G.part(id, { ...o, now: true }); } burnOn(G);
+      if (W.at !== 'hug') hug(); G.z = 9; G.wall = cat.wall = false; cat.size('H', 200, .01); G.bind(() => [P.x, P.y, P.a]); W.rider = dt => { const p = G.at(.5, .60, {}), a = G.s.a, d = cat.s.w * .44 + 6; stick(cat, p.x - Math.cos(a) * d, p.y - Math.sin(a) * d, a - .06, dt); }; cat.ground = 735;
     });
-    fire(G, 1.5); const yEnd = 700 - G.footAt(340), h = 340; quiet(tween(1.35, k => { const e = k * (2 - k); P.y = lerp(Y0, yEnd, e); P.x = lerp(560, X, e) + Math.sin(k * PI * 3) * 90 * (1 - k); P.a = Math.cos(k * PI * 3) * .20 * (1 - k); }, ease.lin).then(() => { land_ = true; }));
-    await Clock.until(() => land_); W.rider = null; G.bind(null); G.shade = 1; G.wall = true; G.move(X, 700, { t: .2, h: 340 }); Sfx.thud({ v: .8 }); Fx.puff(X - 50, 712, 4); Fx.puff(X + 50, 712, 4); Fx.leaves(X, 700, 8); fire(G, .01); loose(cat); quiet(leap(250, 735, { t: .55, hop: 190, h: 320 }).then(() => { cat.s.squash(320); cat.wall = true; Fx.puff(250, 728, 4); }));
-    const all = [cloud, c2, c3], fl = [], SP = [[472, 752, 104], [1010, 756, 108], [610, 702, 84], [1120, 712, 92], [724, 778, 112], [930, 790, 114], [1212, 780, 112], [392, 794, 104], [84, 792, 108]]; let air = false, nth = 0, q = 0, on = true;
-    // 빈 자리에 꽃 한 송이. 자리가 다 차면 가까운 꽃이 통통
-    const near = x => (a, b) => Math.abs(a.x0 - x) - Math.abs(b.x0 - x), grow = x => {
-      const free = SP.filter(p => !p.f).map(p => ({ x0: p[0], p })).sort(near(x))[0]; if (!on) return; if (!free) { const g = fl.slice().sort(near(x))[0]; g.squash(460); Fx.sparkle(g.x, g.y - 70, 3); return; }
-      const p = free.p, f = p.f = Spr.make('flowers', { x: p[0], y: p[1], h: 6, ay: .97, z: p[1] > 740 ? Z.pal + 6 : 1, on: { down() { Snd.jam(); f.squash(460); Fx.leaves(f.x, f.y - 60, 4); Fx.sparkle(f.x, f.y - 70, 4); } } }); f.x0 = p[0]; fl.push(f); Sfx.pop({ v: .5 }); Fx.ring(p[0], p[1] - 40, 150, rgbOf(fl.length)); Fx.sparkle(p[0], p[1] - 50, 3); quiet(f.to({ h: p[2] }, .45, ease.back));
-    };
-    const petals = c => { for (let i = 0; i < 9; i++) Fx.add({ k: pick([K.petal, K.petal, K.star]), x: c.x + rnd(-120, 120), y: c.y + rnd(10, 50), vx: rnd(-90, 90), vy: rnd(90, 220), g: 80, s0: rnd(58, 88), s1: 46, life: rnd(1.7, 2.3), vr: rnd(-3, 3), wob: 34, c: rgbOf(rnd(6)), z: 0, st: i * .03 }); G.after(.7, () => grow(c.x)); };
-    const bump = (c, k = 1) => { c.squash(700 * k); c.yv = (c.yv || 0) - 300 * k; petals(c); };
-    // 로켓: 불을 뿜고 솟아올라 구름을 콩, 세 번째마다 빙그르르. 떠 있을 때 또 누르면 불꽃이 더 나와요
-    const launch = async () => {
-      if (!on) return; if (air) { G.s.wobble(420); fire(G, .6); const e = G.at(.5, 1.02, {}); spray(e.x, e.y, 6, 340); return; }
-      air = true; const flip = nth++ % 3 === 2, y = 700 - G.footAt(h); fire(G, 1.2); Sfx.whoosh({ v: .9 }); if (flip) Sfx.play('whee', { v: .7 }); G.s.squash(-380); for (const d of [-1, 1]) Fx.puff(X + d * 44, 716, 4); cat.look(G); cat.hop(560); cat.face('grin', 1.2);
-      quiet(wait(.30).then(() => { Sfx.play('squeak1'); bump(c3, 1.3); Fx.burst(X, 250, 10); })); await G.go(X, y - 225, { t: .48, e: ease.out, spin: flip ? 1 : 0, rest: null }); G.gleam(.5, 1); G.white = .35; await wait(.14);
-      await G.move(X, 700, { t: .46, h }); Sfx.thud({ v: .5 }); for (const d of [-1, 1]) Fx.puff(X + d * 50, 712, 3); Fx.leaves(X, 700, 5); cat.look(null); air = false;
-    };
-    // 냥이를 누르면 안고 있는 별이 반짝: 별 가루는 얼굴을 비켜 옆과 아래로
-    const shine = () => { const p = cat.partAt('별'), s = cat.parts.get('별'); Snd.jam(); Sfx.play('star', { v: .7 }); for (let i = 0; i < 12; i++) { const a = -.3 + (PI + .6) * (i + rnd(1)) / 12, v = rnd(220, 480); Fx.add({ k: i % 3 ? K.star : K.glow, x: p[0] + Math.cos(a) * 40, y: p[1] + Math.sin(a) * 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - 60, g: 420, dr: 1, s0: rnd(34, 54), s1: 10, life: rnd(.6, .95), vr: rnd(-5, 5), c: i % 2 ? [1, .88, .35] : rgbOf(i), z: 1 }); } Fx.ring(p[0], p[1], 260, [1, .95, .6]); cat.hop(620); cat.face('grin', 1); if (s) quiet(tween(.4, k => { s.h = .335 * (1 + .4 * Math.sin(k * PI)); }, ease.lin)); };
-    await noteBack(2, X, 380); W.rain = petals; G.on = { down() { Snd.jam(); quiet(launch()); } }; cat.on = { tap: shine };
-    const drift = keep(tick(dt => { for (const c of [c2, c3]) { spring(c, 'x', c.hx + wob(W.t * .5 + c.hx, 14), dt, 34, 6); spring(c, 'y', c.hy + wob(W.t * .8 + c.hx, 7), dt, 34, 6); c.rot = clamp((c.xv || 0) * .0008, -.2, .2); } })); for (const c of all) c.on = { down(px) { Snd.jam(); c.xv = (c.xv || 0) + (px < c.x ? 220 : -220); bump(c); cat.look(c); } };
-    // 손이 없으면 로켓이 스스로 한 번, 구름이 네 박마다 꽃잎을 내려요
-    await verse(2, { layers: ['mel', 'bass', 'gtr', 'drum'], beat: n => { const idle = Clock.t - Hand.t > 2.4; if (n % 4 === 3) { const c = all[++q % 3]; if (idle) bump(c, .5); else c.squash(260); } if (idle && n % 8 === 1) quiet(launch()); if (n % 2 === 0) fire(G, .18); }, hand: () => ({ kind: 'tap', from: G.mid }), nudge: () => { if (!air) { fire(G, .5); G.hop(460); } } });
-    on = false; G.on = {}; cat.on = {}; await Clock.until(() => !air); drift.off(); W.rain = null; cloud.on = { tap: tickleCloud }; for (const c of [c2, c3]) quiet(c.to({ y: -140 }, .6, ease.in).then(() => Stage.remove(c)));
-    fl.forEach((f, i) => { f.on = {}; quiet(wait(i * .04).then(() => { spray(f.x, f.y - 50, 4, 300); return f.to({ h: 4 }, .26, ease.in); }).then(() => Stage.remove(f))); });   // 꽃은 별 가루가 되어 쇼 무대로
+    fire(G, 1.5); const yEnd = 700 - G.footAt(340); await tween(1.35, k => { const e = k * (2 - k); P.y = lerp(Y0, yEnd, e); P.x = lerp(560, X, e) + Math.sin(k * PI * 3) * 90 * (1 - k); P.a = Math.cos(k * PI * 3) * .20 * (1 - k); }, ease.lin);
+    W.rider = null; G.bind(null); G.shade = 1; G.wall = true; G.move(X, 700, { t: .2, h: 340 }); Sfx.thud({ v: .8 }); Fx.puff(X - 50, 712, 4); Fx.puff(X + 50, 712, 4); Fx.leaves(X, 700, 8); fire(G, .01); loose(cat); await leap(250, 735, { t: .55, hop: 190, h: 320 }); cat.s.squash(320); cat.wall = true; Fx.puff(250, 728, 4); await wait(.2);
   }
 
   // ───────── 마법 쇼 ─────────
@@ -3350,10 +3339,10 @@ const Ep2 = (() => {
     const zone = keep(Hand.zone({ z: Z.item - 1, hit: (x, y) => !cat.hit(x, y) && !cloud.hit(x, y), on: {
       down(x, y, i) { who.set(i.id, [x, y]); Fx.ring(x, y, 160, [1, 1, .85]); Snd.jam(); wand.point(x, y); if (free) { R.put(i.id, x, y); cheer(0); } else { F().rub(x, y); F().s.poke(x, y, 260, .2); F().fv += 2; } const g = L.find(g => g !== F() && g.hit(x, y)); if (g) { g.hop(700); g.white = .3; TT(g).beat(g, 0); } }, up(x, y, i) { who.delete(i.id); R.end(i.id); }, cancel(x, y, i) { who.delete(i.id); R.end(i.id); },
       move(x, y, i) { const p = who.get(i.id) || [x, y], d = hyp(x - p[0], y - p[1]); wand.point(x, y); cat.look(x, y); if (d < 6) return; who.set(i.id, [x, y]); i.sum = (i.sum || 0) + d; if (i.sum > 120) { i.sum = 0; Snd.jam(); } const g = F(); cheer(d); if (free) { R.put(i.id, x, y); if (chance(.35)) Fx.sparkle(x, y, 1); if (!g.full) { g.rub(x, y, p[0], p[1]); if (g.near) { g.fv = Math.min(9, g.fv + d * .03); g.s.poke(x, y, 34, .16); Fx.add({ k: K.star, x: x + rnd(-20, 20), y: y + rnd(-20, 20), vx: rnd(-140, 140), vy: rnd(-220, 0), g: 380, s0: rnd(26, 42), s1: 8, life: .7, vr: 4, c: rgbOf(rnd(6)), z: 1 }); } } } else { g.rub(x, y, p[0], p[1]); g.fv = Math.min(9, g.fv + d * .03); g.s.poke(x, y, 34, .16); if (chance(.6)) Fx.add({ k: chance(.5) ? K.star : K.glow, x: x + rnd(-20, 20), y: y + rnd(-20, 20), vx: rnd(-120, 120), vy: rnd(-200, 0), g: 380, s0: rnd(24, 42), s1: 8, life: .7, vr: 4, c: rgbOf(rnd(6)), z: 1 }); } } } }));
-    const p = Snd.sing('ssuk', { order: ord, turns: ['a2', 'b2', 'a4'] }), N = Snd.song, b = N.P.b, cues = []; cat.dance(true); let bt_ = 0; W.over = dt => {
+    const p = Snd.sing('ssuk', { order: ord, turns: ['a2', 'b2', 'a4'] }), N = Snd.song, b = N.P.b, cues = []; cat.dance(true); W.over = dt => {
       for (const g of L) g.halo = clamp((g.halo || 0) + (free && g === F() ? dt : -dt) * 2.5, 0, 1);   // 마음대로 그리는 동안 글자 둘레에 흰 빛: 리본보다 앞으로 나와 보여요
       // 요술봉 별에서 빛 가루가 흘러가 글자를 노래에 맞춰 써요
-      const g = draw; if (!g) return; const r = (Snd.song === N ? N.now() - g.t0 : 9) / (b * 23), h = g.G.way(clamp(r, 0, 1)); if (!who.size) { wand.point(h[0], h[1]); cat.look(h[0], h[1]); } if (Clock.t - bt_ > .034) { bt_ = Clock.t; const w = wand.tip(), c = rgbOf(r * 5 + g.G.hue * 6 + 6); Fx.add({ k: chance(.35) ? K.star : K.glow, x: w[0], y: w[1], vx: rnd(-60, 60), vy: -rnd(180, 420), to: h, s0: rnd(30, 50), s1: 22, life: rnd(.34, .46), c, add: true, vr: 5, z: 1, fout: .1 }); Fx.add({ k: K.star, x: h[0], y: h[1], vx: rnd(-150, 150), vy: rnd(-220, 20), g: 420, dr: 1, s0: rnd(20, 36), s1: 8, life: rnd(.4, .7), vr: rnd(-5, 5), c, z: 1 }); } if (!g.G.full) g.G.ink(r); if (r >= 1) draw = null; };
+      const g = draw; if (!g) return; const r = (Snd.song === N ? N.now() - g.t0 : 9) / (b * 23); write(g.G, r, !who.size); if (r >= 1) draw = null; };
     // 한 절: 요술봉이 글자를 써 나가요(동글동글 쓱쓱쓱) → 한 번 더, 유주가 쓱쓱쓱 → "비눗방울 됐다!"에 장난감으로
     for (let i = 0; i < 3; i++) {
       const [l1, l2] = LINE[i], t1 = N.at(l1), t2 = N.at(l2, 8), P = Snd.turn('ssuk', l2); cues.push([t1 - .42, () => { bring(i); }], [t1, () => { const g = L[i]; g.blank(); for (const x of g.parts.values()) if (x.id !== 'flame') { x.hide = true; } if (g.twin) g.twin.off = true; st.n = i * 2; draw = { G: g, t0: t1 }; g.flow(1.2); cat.look(g); }]);
@@ -3398,11 +3387,11 @@ const Ep2 = (() => {
     await Help.until(() => Clock.t - T0 > (pops ? 6.5 : 8), { wait: [3, 5, 1e9], hand: () => { const q = cat.bubbleAt(); return { kind: 'tap', from: [q[0], q[1]] }; }, nudge: () => cat.s.squash(90) });
   }
 
-  const SCENES = [['open', open], ['lose', lose], ['trace1', () => trace(0, true)], ['toy1', toyScene(0)], ['line1', line1], ['trace2', () => trace(1)], ['toy2', toyScene(1)], ['line2', line2], ['trace3', () => trace(2)], ['rocket', rocket], ['fly', fly], ['line3', line3], ['show', show], ['finale', finale], ['sleep', sleep]];
+  const SCENES = [['open', open], ['lose', lose], ['trace1', () => trace(0, true)], ['toy1', toyScene(0)], ['trace2', () => trace(1)], ['toy2', toyScene(1)], ['trace3', () => trace(2)], ['rocket', rocket], ['fly', fly], ['land', land_], ['show', show], ['finale', finale], ['sleep', sleep]];
   return {
     id: 2, PAINT, scenes: SCENES.map(s => s[0]), lastEnd: null, get W() { return W; },
     need: {
-      song: ['ssuk'], img: ['bg_land', ...NOTE, 'mic', 'star', 'cloud_face', 'cloud_small', 'cloud_wide', 'rainbow', 'pillow', 'wand', 'roof', 'fin', 'window', 'paw', 'bow', 'flowers', 'hand'], pal: ['cat'],
+      song: ['ssuk'], img: ['bg_land', ...NOTE, 'mic', 'star', 'cloud_face', 'cloud_small', 'cloud_wide', 'rainbow', 'pillow', 'wand', 'roof', 'fin', 'window', 'bow', 'flowers', 'hand'], pal: ['cat'],
       voice: [...['call', 'oh', 'wand', 'more', 'fall', 'go', 'high', 'got', 'back', 'show', 'press', 'tickle', 'sleep', 'ssuk', 'turn', 'bend', 'down', 'join', 'again', 'done', 'bubble', 'slide', 'rocket', 'chair', 'box', 'duck', 'wing', 'ieung', 'giyeok', 'nieun', 'mieum', 'one', 'two', 'three'].map(k => 'ppi/' + k), ...['n1', 'n2', 'n3', 'yourturn', 'draw', 'uptap', 'hold', 'free'].map(k => 'guide/' + k)], cry: ['cat', 'duck'],
     },
     build,
@@ -3426,9 +3415,9 @@ const Ep3 = (() => {
   };
   const ROUNDS = [['sagwa', 'banana', 'tokki'], ['ttalgi', 'banana', 'gangaji'], ['gicha', 'banana', 'kokkiri']];
   const LINE = ['l1', 'l2', 'l4'], NOTE = ['note_pink', 'note_yellow', 'note_blue'], TONE = [[1, .52, .68], [1, .80, .25], [.42, .78, 1]], ICY = [[.80, .95, 1], [1, 1, 1], [.62, .87, 1]], SNOW = [1, 1, 1];
-  const TTI = { x: 165, floor: 700, h: 330 }, ROW = { 2: [560, 900], 3: [440, 740, 1040] }, ROW3 = { 2: [420, 690], 3: [350, 560, 770] }, ROWL = [520, 850], SIT = [{ x: 1232, y: 640, roof: .60 }, { x: 1118, y: 745, roof: .95 }], HILL = { x: 1012, top: 716 };
+  const TTI = { x: 165, floor: 700, h: 330 }, ROW = { 2: [560, 900], 3: [440, 740, 1040] }, ROW3 = { 2: [420, 690], 3: [350, 560, 770] }, SIT = [{ x: 1232, y: 640, roof: .60 }, { x: 1118, y: 745, roof: .95 }], HILL = { x: 1012, top: 716 };
 
-  let ids, tti, big, drums, fr, ices, guest, notes, igloo, mound, ball, off = [], ride = new Map(), beat = null, taps = [], extra = [], P0 = {}, wild = -99, scene = '', half = false, who = null, pul = null;
+  let ids, tti, big, drums, fr, ices, guest, notes, igloo, mound, ball, off = [], ride = new Map(), beat = null, extra = [], P0 = {}, wild = -99, scene = '', who = null, pul = null;
 
   // ───── 작은 손 도구 ─────
   const say = (k, o) => Snd.say(k, o), word = k => W[ids[k]], ok = a => !!a && a.alive;
@@ -3491,7 +3480,7 @@ const Ep3 = (() => {
 
   // 화면 아래쪽을 칠 때마다. beat가 있으면 그 장면의 일, 없으면 둥 울리고 끝
   function strike(x, y) {
-    taps.push(Snd.time()); if (Hand.wild) dizzy(); if (beat) { beat(x, y); return; } const d = near(x); thump(d, .7); kong(.8); for (const [a] of ride) if (!a.mv && !a.cold && Math.abs(a.x - (d ? d.x : 0)) < 60) a.s.push(0, -260);
+    if (Hand.wild) dizzy(); if (beat) { beat(x, y); return; } const d = near(x); thump(d, .7); kong(.8); for (const [a] of ride) if (!a.mv && !a.cold && Math.abs(a.x - (d ? d.x : 0)) < 60) a.s.push(0, -260);
   }
   // 손이 닿은 친구는 북소리와 함께 늘 자기 몸으로도 대답해요: 누르는 순간 말랑 눌리며 웃고, 떼면 폴짝. 얼었거나 날아가는 중이면 그대로 두고, 잘 때는 뒤척이기만
   const poke = a => { if (!ok(a) || a.cold || a.mv || a.glued || a.hide || a === guest && clip) return; if (a.asleep || a.nap) { a.s.squash(140); return; } a.s.squash(300); if (a.face) a.face('grin', .8); Fx.notes(a.x, topY(a) - 10, 1); };
@@ -3568,11 +3557,10 @@ const Ep3 = (() => {
   const perch = (k, o = {}) => { const f = fr[k]; if (!ok(f)) return; jump(f, SIT[k].x, o.y || seat(k), { t: .6, arc: 190, sq: 260, h: sitH(f), ...o, on: () => { ride.set(f, () => seat(k)); Sfx.hop({ v: .5 }); } }); f.after(.16, () => { f.z = -4; }); };
   const cheer = (arc = 46) => { for (const i of [0, 1]) if (ok(fr[i]) && !fr[i].hide && fr[i].z < 0 && !fr[i].mv) bob(fr[i], arc + i * 12, .3 + i * .03); };
   // 도중부터 열 때(?at=) 앞 장면이 남겼을 것을 스스로 맞춰요
-  const FREED = { word1: 0, line1: 0, word2: 1, line2: 1, word3: 2, line3: 2, show: 3, finale: 3, sleep: 3 };
+  const FREED = { word1: 0, word2: 1, word3: 2, show: 3, finale: 3, sleep: 3 };
   async function set(at) {
-    const k = FREED[at]; for (const i of [0, 1]) show_(fr[i], false); thaw(k); Stage.color(k, 640, 400, 0); if (!k) Stage.mood('stop', 0); const late = at === 'show' || at === 'finale' || at === 'sleep'; if (!late) { ride.delete(tti); Stage.remove(big); big = null; tti.H = TTI.h; tti.fit(); tti.s.stand(TTI.x, TTI.floor); tti.floor = TTI.floor; tti.hx = TTI.x; await row(at === 'line3' ? 2 : word(at === 'word1' || at === 'line1' ? 0 : at === 'word3' ? 2 : 1).n, at === 'word3', true); } else { tti.H = 270; tti.fit(); tti.hx = 640; tti.s.stand(640, headY(big)); for (const i of [0, 1]) { const f = fr[i]; show_(f); f.H = Math.min(166, 194 / f.ar); f.fit(); f.floor = 740; f.hx = i ? 364 : 152; f.s.stand(f.hx, 740); } }
-    if (at === 'word1' || at === 'line1') await iceOf(1, 1172, 742, 168); for (const i of at === 'word2' || at === 'line2' ? [0] : at === 'word3' ? [0, 1] : []) { const f = fr[i]; show_(f); f.H = sitH(f); f.fit(); f.z = -4; f.hx = SIT[i].x; f.s.stand(f.hx, f.floor = SIT[i].y); ride.set(f, () => seat(i)); }
-    const L = at === 'line1' ? [0] : at === 'line2' ? [1] : []; for (const i of L) { const f = await pal(i, drums[0].x, 560, 200); show_(f); f.H = SMALL(f); f.fit(); f.s.stand(drums[0].x, headY(drums[0])); ride.set(f, () => headY(drums[0])); }
+    const k = FREED[at]; for (const i of [0, 1]) show_(fr[i], false); thaw(k); Stage.color(k, 640, 400, 0); if (!k) Stage.mood('stop', 0); const late = at === 'show' || at === 'finale' || at === 'sleep'; if (!late) { ride.delete(tti); Stage.remove(big); big = null; tti.H = TTI.h; tti.fit(); tti.s.stand(TTI.x, TTI.floor); tti.floor = TTI.floor; tti.hx = TTI.x; await row(word(k).n, at === 'word3', true); } else { tti.H = 270; tti.fit(); tti.hx = 640; tti.s.stand(640, headY(big)); for (const i of [0, 1]) { const f = fr[i]; show_(f); f.H = Math.min(166, 194 / f.ar); f.fit(); f.floor = 740; f.hx = i ? 364 : 152; f.s.stand(f.hx, 740); } }
+    if (at === 'word1') await iceOf(1, 1172, 742, 168); for (const i of at === 'word2' ? [0] : at === 'word3' ? [0, 1] : []) { const f = fr[i]; show_(f); f.H = sitH(f); f.fit(); f.z = -4; f.hx = SIT[i].x; f.s.stand(f.hx, f.floor = SIT[i].y); ride.set(f, () => seat(i)); }
   }
 
   // 매 장면: 북에 탄 친구들, 불빛
@@ -3619,46 +3607,59 @@ const Ep3 = (() => {
   // 이 편에 딸린 예약(집으로 가면 함께 사라져요)
   const later = (s, f) => { wait(s).then(f).catch(e => { if (e !== STOP) console.error(e); }); };
 
-  // ───── 2. 낱말: 북 한 번에 한 토막 ─────
-  const turnsOf = L => { let t = -1, i = -1; return () => { if (Clock.t !== t) { t = Clock.t; i++; } return L[i] || null; }; };   // 도움 말을 번갈아
+  // ───── 2. 낱말 노래: 북을 칠 때마다 금이 쩍, 「나왔다!」에 와장창 ─────
+  // 첫 톡에 노래가 시작돼요. 앞머리 동안은 한 번에 한 토막(사-과), 노래가 나오면 칠 때마다 금이 늘어요.
+  // 「콩콩콩」마다 금이 크게 가고, 유주 차례 콩콩콩에 다 갈라져서 「나왔다!」에 터져요. 손이 없어도 노래에 맞춰 똑같이 가요
   async function words(k) {
-    const w = word(k), n = w.n, hill = k === 2; let F = null, it = null; Snd.amb('wind'); tti.look(null);
+    const w = word(k), n = w.n, hill = k === 2, l = LINE[k], ko = w.ko, SY = n === 2 ? 4 : 3, NC = n === 2 ? 7 : 6, D = i => drums[i % n];
+    let it = null, N = null, go = false, done = false, open = false, lv = 0, cap = 2, tc = -9; Snd.amb('wind'); tti.look(null);
     if (hill) await hideout(); else { await row(n, false); if (!ok(ices[k])) await iceOf(k, 1400, 770); it = ices[k]; show_(it); if (k || !(it.mv || ride.has(it))) { if (it.x > 1290) { it.s.stand(1420, 745); it.floor = 745; Sfx.play('slide', { v: .7 }); } hop(it, drums[0], { h: 210, t: k ? .62 : .4, arc: k ? 190 : 150, on: () => { thump(drums[0], .45); kong(.5); Sfx.play('ice', { v: .7 }); } }); } }
-    if (k === 0) { say('tti/help', { line: true }); say('guide/drum', { line: true }); } else if (k === 1) say('guide/drum', { line: true }); else say('tti/hide', { line: true });
-    Snd.bed(k === 0 ? ['gtr'] : k === 1 ? ['bass', 'gtr'] : ['bass', 'gtr']); F = Snd.follow('kong', LINE[k], ids[k]); half = false; const T = F.n, N = T * 2, SY = n === 2 ? 4 : 3, cur = () => drums[F.i % n]; tti.look(it || ball || drums[0]); glow(cur());
-    // 낱말 노래를 두 번: 한 번에 얼음이 반쯤 갈라지고(손님은 까꿍 하고 숨고), 두 번이면 쩍!
-    beat = (x, y) => {
-      const hitD = near(x), i = F.i, k3 = F.say, d = cur(); if (F.done) { thump(hitD, .4); return; } if (!F.tap()) { thump(hitD, .3); return; } Snd.syl(k3); const end = F.done, last = end && half, mid = end && !half, q = (half ? T : 0) + i + 1; if (mid) { half = true; F = Snd.follow('kong', LINE[k], ids[k]); }
-      name(d, i < SY ? w.ko[i % n] : '콩'); if (i === SY - 1) for (const q of drums) name(q, '콩', q === d ? .42 : 0); if (end) drums.forEach((q, j) => name(q, w.ko[j], .5)); thump(d, end ? 1.25 : 1); if (hitD !== d) thump(hitD, .55); Fx.notes(d.x + rnd(-30, 30), headY(d) - 30, 1);
-      if (!tti.mv && !tti.crouch && !tti.sp) tti.hop(end ? 620 : 380); glow(last ? null : cur()); if (mid) { tti.face('grin', 1); cheer(60); }
-      if (!hill) {
-        const a = it, p = a.s; a.crTo = q / N * (n === 2 ? 7 : 6); Sfx.play('icecrack', { v: end ? .9 : .32 }); Bits.burst(K.crumb, p.cx, p.cy, 6, { sp: 420, s: 20, s1: 8, g: 1200, life: .7, cs: ICY, z: 1 }); Fx.ring(p.cx, p.cy, 210, [.85, .97, 1]); p.squash(260);
-        if (mid) { shatter(p.cx, p.cy, p.w * .95, p.h * .95, { pow: .75, n: 6 }); Fx.sparkle(p.cx, p.cy, 7); a.thin = 1; }
-        if (!last) hop(a, cur(), mid ? { t: .46, arc: 210, spin: 1, sq: 360, on: () => { thump(cur(), .5); Sfx.play('ice', { v: .5 }); } } : { t: .3, arc: Math.abs(cur().x - a.x) > 400 ? 150 : 108, sq: 300, on: () => { thump(cur(), .22); Sfx.play('ice', { v: .3 }); } });
-      } else { lift(q, N); if (mid) peekaboo(); if (last) hurl(); else hop(ball, cur(), { t: .28, arc: mid ? 170 : 120, spin: cur().x > ball.x ? .5 : -.5, sq: 320, on: () => { thump(cur(), .2); Sfx.play(i % 2 ? 'snowstep1' : 'snowstep2', { v: .5 }); } }); }
-      if (end) Stage.shake(last ? 3 : 2, .2);
+    if (k === 0) { say('tti/help', { line: true }); say('guide/drum', { line: true }); } else say(k === 1 ? 'guide/drum' : 'tti/hide', { line: true });
+    Snd.bed(k === 0 ? ['gtr'] : ['bass', 'gtr']); const F = Snd.follow('kong', l, ids[k]), press = play(), T0 = Clock.t, box = () => hill ? ball : it; tti.look(box() || drums[0]); glow(D(0));
+    // 금이 늘어요(손님은 한 뼘씩 올라와요). cap은 노래가 거기까지 왔을 때의 끝: 아무리 빨리 쳐도 터지는 것은 「나왔다!」에
+    const grow = (v, to = 0, big = false) => {
+      if (open) return; lv = Math.min(cap, Math.max(lv + v, to)); const q = big || Clock.t - tc > .14; if (q) tc = Clock.t; if (hill) { if (q) lift(lv, NC); return; } if (!ok(it)) return;
+      const p = it.s; it.crTo = lv; p.squash(big ? 320 : 170); if (q) { Sfx.play('icecrack', { v: big ? .5 : .24 }); Bits.burst(K.crumb, p.cx, p.cy, big ? 11 : 6, { sp: 420, s: 20, s1: 8, g: 1200, life: .7, cs: ICY, z: 1 }); } if (big) Fx.ring(p.cx, p.cy, 230, [.85, .97, 1]);
     };
-    const talk = turnsOf(k === 0 ? ['guide/drum', 'tti/help'] : k === 1 ? ['tti/help', 'guide/drum'] : ['guide/drum', 'tti/hide']), done = () => half && F.done;
-    await Help.until(done, { wait: k ? [4, 9, 14] : [3, 5.5, 13], nudge: () => { cur().nudge(); if (it) it.nudge(); else if (ok(ball)) ball.nudge(); }, hand: () => ({ kind: 'tap', from: [cur().x, headY(cur()) + 34] }), get say() { return talk(); },
-      // 띠용이가 발을 쿵 굴러 대신 쳐 줘요: 처음엔 한 낱말, 그다음엔 노래 한 줄. 유주가 손을 대면 바로 양보해요
-      auto: async () => { const h = Hand.n, m = F.i ? T - F.i : n; for (let j = 0; j < m && !done() && Hand.n === h; j++) { await stomp(); if (done() || Hand.n !== h) break; beat(cur().x, 640); await wait(.2); } } });
-    beat = () => { thump(near(Hand.x), .4); kong(.5); }; glow(null); if (hill) await burst(); else await crackOpen(k);
+    // 얼음(눈뭉치)이 북에서 북으로. 낱말 토막마다 그 토막 이름표가 붙어요
+    const hopTo = (i, arc, th, ch) => { const a = box(), d = D(i); if (!Turn.on) glow(d); if (!open && ok(a)) hop(a, d, { t: .3, arc, sq: 300, on: () => { thump(d, th); kong(.5); Sfx.play(hill ? 'snowstep1' : 'ice', { v: .25 }); if (ch && ok(d)) name(d, ch); } }); };
+    const early = () => !N || Snd.song === N && N.now() < N.at(l, 0) - .36;
+    beat = (x, y) => {
+      go = true; const i = F.i, hitD = near(x); if (open) { thump(hitD, .7); kong(.7); Snd.jam(); if (hitD) Fx.notes(hitD.x + rnd(-60, 60), headY(hitD) - 40, 1); return; } if (F.done || !early()) { press(x, y); grow(.34); return; }
+      const d = D(i), s = F.say; if (!F.tap()) { thump(hitD, .3); return; } Snd.syl(s); name(d, i < SY ? ko[i % n] : '콩'); thump(d, 1); if (hitD !== d) thump(hitD, .55); Fx.notes(d.x + rnd(-30, 30), headY(d) - 30, 1); if (!tti.mv && !tti.crouch && !tti.sp) tti.hop(380); grow(.5); hopTo(i + 1, Math.abs(D(i + 1).x - d.x) > 400 ? 150 : 108, .22);
+    };
+    const song = async () => {
+      await Clock.until(() => go && (!Snd.cur || Snd.cur.syl) || Clock.t - T0 > (k ? 2.4 : 3.4) && !Snd.cur || Clock.t - T0 > 4.8);
+      const p = Snd.sing('kong', { order: ids, lines: [l], turns: [l], layers: ['mel', 'bass', 'gtr', 'drum'].slice(0, k + 2), intro: true, tail: false }), T = Snd.turn('kong', l, 0), L = [], on = (q, fn, lead = 0) => L.push([N.at(l, q) - lead, fn]), at = (q, lead = 0) => Clock.until(() => Snd.song !== N || N.now() >= N.at(l, q) - lead), names = () => drums.forEach((d, i) => name(d, ko[i])); N = Snd.song; let M = null; tti.dance(true);
+      const free = () => { if (M) return; open = true; glow(null); tti.dance(false); M = hill ? burst(at) : crackOpen(k, at); M.catch(() => {}); };
+      [0, 1, 2, 3, 3.5].forEach((q, i) => L.push([q * N.P.b, () => { thump(D(i), .6); if (i !== 3 && !tti.mv && !tti.crouch) tti.hop(330 + i * 30); }]));
+      for (let i = 0; i < SY; i++) on(i, () => hopTo(i, 105, .55, ko[i % n]), .3);
+      // 콩, 콩, 콩: 4박은 띠용이가, 20박은 유주가
+      [4, 20].forEach((q0, r) => [n - 1, n - 2, 0].forEach((d, i) => { on(q0 + i, () => { if (!r) bob(tti, 92, .3, { on: () => Fx.puff(tti.x, TTI.floor - 4, 2) }); hopTo(d, 95 + r * 15, .75, '콩'); }, .3); on(q0 + i, () => { cap = r ? NC - 2 + i : 3; grow(0, r ? cap : i + 1, true); if (!r && i === 2) crust(); }); }));
+      // 첫 콩콩콩이 끝나면 겉얼음이 와르르(손님은 까꿍)
+      const crust = () => { cap = NC - 2.5; Stage.shake(2, .2); tti.face('grin', 1); cheer(60); if (hill) { peekaboo(); return; } if (!ok(it)) return; const s = it.s; shatter(s.cx, s.cy, s.w * .95, s.h * .95, { pow: .75, n: 6 }); Fx.sparkle(s.cx, s.cy, 7); it.thin = 1; };
+      // 두드려 두드려: 띠용이가 북을 보며 들썩. 한 번 더(16) → 유주가 콩콩콩(20) → "사과(24) 나왔다!(26)"
+      on(7.3, names); on(8, () => { tti.look(640, 760); tti.face('grin', 1.2); }); [8, 9, 10, 12, 13, 14].forEach((q, i) => on(q, () => bob(i % 2 ? tti : box(), 44, .3, { on: () => thump(D(i), .4) }), .3)); on(16, () => { tti.look(640, 760); tti.s.wobble(200); }); on(23.3, names); on(24, free, hill ? .4 : 0);
+      Snd.cues(L); Turn.go(T, { pal: tti, micX: hill ? (n === 2 ? 555 : 665) : n === 2 ? 730 : 590, y: 118, r: 64 }); pulse(); await p; free(); await M; done = true;
+    };
+    song().catch(e => { if (e !== STOP) { console.error(e); done = true; } });
+    await Help.until(() => done, { wait: k ? [1.8, 3.2, 1e9] : [1.2, 2.2, 1e9], nudge: () => { const d = drums.find(q => q.next) || D(0); d.nudge(); if (!N && ok(box())) box().nudge(); }, hand: () => { if (open || Turn.on) return null; const d = drums.find(q => q.next) || D(0); return { kind: 'tap', from: [d.x + d.w * .3, headY(d) + 16] }; } });   // 손이 이름표를 가리지 않게 가죽 오른쪽
+    // 노래가 끝나면 이름을 한 번 더 또박또박, 하늘의 음표 하나가 풀려나요
+    beat = null; if (F.off) F.off(); glow(null); const f = hill ? guest : fr[k]; Fx.hearts(f.x, f.y - 60, 3); say('tti/' + ids[k]); if (k === 0) say('tti/back', { line: true }); drums.forEach((d, i) => later(.05 + i * .2, () => { if (ok(d)) { d.squash(-260); tag(d); } })); await release(k, [f.x, f.y - (hill ? 120 : 0)]);
+    if (k === 0) { perch(0, { t: .7, arc: 230, spin: 1 }); Sfx.play('hop1'); } await wait(.2);
   }
-  async function stomp() { const p = tti; if (p.mv) return; p.glance(cx(), 600, .5); await jump(p, TTI.x + (scene === 'word3' ? -30 : 0), TTI.floor, { t: .34, arc: 92, sq: 330 }); Fx.puff(p.x, TTI.floor - 6, 4); }
   const cx = () => { const d = drums.find(q => q.next); return d ? d.x : 640; };
-  // 말 토막이 다 나올 때까지(마구 쳐서 줄이 길면 조금만)
-  const spoken = (m = 1.3) => { const t = Clock.t; return Clock.until(() => !Snd.cur || !Snd.cur.syl || Clock.t - t > m); };
 
-  // 쩍! 낱말 친구가 쑥
-  async function crackOpen(k) {
-    const w = word(k), a = ices[k], f = await pal(k, 640, 740, 200); ride.delete(a); a.s.squash(-300); a.lift = 6; await a.go(640, 345, { t: .32, e: ease.out, rest: null }); a.shiver = 1; tti.look(a); tti.face('surprise', 1); Sfx.play('creak', { v: .55 }); let q = 0; const lit = dt => { q = Math.min(1, q + dt / .34); if (a.alive) a.warm = q; }; extra.push(lit); await Promise.all([wait(.30), spoken()]); extra = extra.filter(e => e !== lit);
+  // 「사과」(24박)에 얼음이 솟아 부르르 → 「나왔다!」(26박)에 쩍! 낱말 친구가 쑥 → 끝 음(28박)에 띠용이 머리에 철퍼덕
+  async function crackOpen(k, at) {
+    const w = word(k), a = ices[k], f = await pal(k, 640, 740, 200); ride.delete(a); a.s.squash(-300); a.lift = 6; tti.look(a); await a.go(640, 345, { t: .32, e: ease.out, rest: null }); a.shiver = 1; tti.face('surprise', 1); Sfx.play('creak', { v: .55 }); let q = 0; const lit = dt => { q = Math.min(1, q + dt / .5); if (a.alive) a.warm = q; }; extra.push(lit); await at(26, .07); extra = extra.filter(e => e !== lit);
     a.size('K', 1.14, .07, ease.out, true); await wait(.07); const [x, y] = [a.x, a.y]; shatter(x, y, a.s.w * 1.05, a.s.h * 1.05, { pow: 1.35, n: 10 }); Stage.remove(a); Sfx.play('icecrack'); Sfx.play('poof', { v: .7 }); Band.hit('kung', 0, Snd.time() + .004, 1); Stage.shake(5, .3); beams(x, y); Fx.ring(x, y, 560, [1, 1, .9]); Fx.puff(x, y, 7);
-    show_(f); f.live = false; f.lift = 6; f.K = 1; f.H = BIG(f) * .36; f.fit(true); f.s.set(x, y); f.s.grav = 0; f.s.floor = null; f.ground = 760; tti.look(f); Snd.hush(); say('tti/' + ids[k]); if (k === 0) say('tti/out', { line: true }); Fx.burst(x, y, 12); await f.size('H', BIG(f), .32, ease.back, true); f.s.squash(-120); await wait(.12); await onHead(f, 240, k);
-    show_(f); f.lift = 0; const d = drums[0]; Sfx.whoosh(); jump(f, d.x, headY(d), { h: SMALL(f), t: .46, arc: 190, on: () => { ride.set(f, () => headY(d)); thump(d, .7); kong(.7); Sfx.hop(); } }); await wait(.12); boing(); await wait(.26);
+    show_(f); f.live = false; f.lift = 6; f.K = 1; f.H = BIG(f) * .36; f.fit(true); f.s.set(x, y); f.s.grav = 0; f.s.floor = null; f.ground = 760; tti.look(f); Fx.burst(x, y, 12); await f.size('H', BIG(f), .32, ease.back, true); f.s.squash(-120); await at(28, .4); await onHead(f, 240, k);
+    show_(f); f.lift = 0; const d = drums[0]; Sfx.whoosh(); jump(f, d.x, headY(d), { h: SMALL(f), t: .46, arc: 190, on: () => { ride.set(f, () => headY(d)); thump(d, .7); kong(.7); Sfx.hop(); } }); await wait(.12); boing(); await wait(.4);
   }
   // 띠용이 머리에 철퍼덕: 띠용이가 납작해져요
   async function onHead(f, x, k) {
-    later(.18, () => { const L = drums.slice(); Fx.word(word(k).ko, 640, 190, { h: 110, t: 1.3 }); L.forEach((d, i) => later(.05 + i * .13, () => { if (!ok(d)) return; d.squash(-300); d.gl = Math.max(d.gl, .8); tag(d); })); });   // 글자와 같은 색 북이 차례로 통통
+    later(.42, () => { const L = drums.slice(); Fx.word(word(k).ko, 640, 190, { h: 110, t: 1.3 }); L.forEach((d, i) => later(.05 + i * .13, () => { if (!ok(d)) return; d.squash(-300); d.gl = Math.max(d.gl, .8); tag(d); })); });   // 머리에 앉은 다음에 떠야 날아가는 얼굴을 안 가려요. 글자와 같은 색 북이 차례로 통통
     Sfx.whoosh(); calm(tti); tti.look(f); const y = topY(tti) + 16; const fly = jump(f, x, y, { t: .4, arc: k === 2 ? 60 : 34, sq: 0 }); f.ground = 722; await fly;
     f.glued = true; ride.set(f, () => topY(tti) + 16); f.s.grav = 0; f.s.floor = null; flat(tti, .42); tti.face('surprise', .9); Sfx.play('squish1'); Sfx.thud({ v: .6 }); Band.hit('kung', 0, Snd.time() + .004, .7); Fx.puff(tti.x - 90, TTI.floor, 4); Fx.puff(tti.x + 100, TTI.floor, 4); Stage.shake(3, .2); f.s.squash(380); await wait(.16); f.s.wobble(260); await wait(.26); f.s.squash(300); await wait(.09); f.glued = false; ride.delete(f); f.s.grav = 2500; f.s.floor = f.s.flatF;
   }
@@ -3684,12 +3685,13 @@ const Ep3 = (() => {
   // 마지막 토막: 눈뭉치가 날아가 눈 언덕을 팡
   function hurl() { const b = ball; if (!ok(b)) return; ride.delete(b); b.go(HILL.x, 690, { t: .4, arc: 230, spin: 2, rest: null }).then(() => { shards(b.x, b.y, 12); Sfx.play('flop'); Stage.remove(b); mound.squash(500); riseTo = Math.max(riseTo, word(2).stuck ? .5 : .75); }).catch(() => {}); Sfx.whoosh(); }
   const shards = (x, y, n) => { Bits.burst(K.puff, x, y, n, { sp: 330, s: 80, s1: 150, g: 100, dr: 2.6, life: .7, a: .95, vr: 0, fout: .7 }); Bits.burst(K.dot, x, y, n * 2, { sp: 620, wd: 3, s: 44, s1: 14, g: 1100, life: .9, z: 1 }); };
-  async function burst() {
-    const w = word(2), g = guest; ball = null; tti.look(g); await wait(.42); if (w.stuck) { for (let i = 0; i < 4; i++) { g.shake(); igloo.squash(260); mound.squash(200); riseTo = .5 + .05 * (i % 2); Sfx.play('stretch', { v: .6 }); g.face('surprise', .3); await wait(.17); } } await spoken();
+  // 눈뭉치가 「토끼」(24박)에 눈 언덕을 팡 → 들썩들썩 → 「나왔다!」(26박)에 폴짝 → 끝 음(28박)에 띠용이 머리에
+  async function burst(at) {
+    const w = word(2), g = guest; hurl(); ball = null; tti.look(g); await at(24, -.12); for (let i = 0; i < (w.stuck ? 4 : 3); i++) { g.shake(); igloo.squash(260); mound.squash(200); if (w.stuck) riseTo = .5 + .05 * (i % 2); Sfx.play('stretch', { v: w.stuck ? .6 : .3 }); g.face('surprise', .3); await wait(.17); } await at(26);
     // 폴짝!
-    Snd.hush(); say('tti/' + ids[2]); if (w.cry) later(.62, () => Sfx.cry(w.cry)); else Sfx.boing(); Sfx.play(w.stuck ? 'pop' : 'poof'); clip = false; extra = []; shards(HILL.x, 700, 12); shatterless(); Stage.shake(5, .3); beams(g); Band.hit('kung', 0, Snd.time() + .004, 1); mound.to({ h: 2, a: 0 }, .3).then(() => { if (mound) { Stage.remove(mound); mound = null; } }).catch(() => {});
-    calm(g); g.face('grin', .9); g.wall = true; g.s.stand(HILL.x, HILL.top + (1 - rise) * g.H); g.lift = 9; g.size('H', w.h, .3, ease.back, true); g.s.squash(-300); await g.go(900, 330, { t: .42, arc: 60, e: ease.out, rest: null }); await wait(.16); cheer(70); await onHead(g, 210, 2);
-    g.lift = 0; const d = drums[0], e = drums[drums.length - 1]; Sfx.whoosh(); hop(g, d, { t: .4, arc: 150, on: () => { thump(d, .8); kong(.8); } }); await wait(.12); boing(); await wait(.34);
+    if (w.cry) later(.62, () => Sfx.cry(w.cry, { v: .8 })); else Sfx.boing(); Sfx.play(w.stuck ? 'pop' : 'poof'); clip = false; extra = []; shards(HILL.x, 700, 12); shatterless(); Stage.shake(5, .3); beams(g); Band.hit('kung', 0, Snd.time() + .004, 1); mound.to({ h: 2, a: 0 }, .3).then(() => { if (mound) { Stage.remove(mound); mound = null; } }).catch(() => {});
+    calm(g); g.face('grin', .9); g.wall = true; g.s.stand(HILL.x, HILL.top + (1 - rise) * g.H); g.lift = 9; g.size('H', w.h, .3, ease.back, true); g.s.squash(-300); await g.go(900, 330, { t: .42, arc: 60, e: ease.out, rest: null }); cheer(70); await at(28, .4); await onHead(g, 210, 2);
+    g.lift = 0; const d = drums[0]; Sfx.whoosh(); hop(g, d, { t: .4, arc: 150, on: () => { thump(d, .8); kong(.8); } }); await wait(.12); boing(); await wait(.4);
   }
   const shatterless = () => { for (let i = 0; i < 8; i++) Fx.add({ k: K.star, x: HILL.x + rnd(-60, 60), y: 640, vx: rnd(-420, 420), vy: -rnd(300, 700), g: 900, s0: 40, s1: 14, life: .9, c: TONE[i % 3], vr: rnd(-6, 6), z: 2 }); };
   // 이글루를 톡 하면 지붕 눈이 띠용이 머리에
@@ -3701,40 +3703,13 @@ const Ep3 = (() => {
   const play = (size = () => 1) => (x, y) => { const d = near(x), k = size(); thump(d, .85 * k); kong(.95 * Math.min(1.2, k), k > 1.05 ? 'kung' : 'kong'); Snd.jam(); Fx.notes(d ? d === big ? d.x + (x < d.x ? -1 : 1) * rnd(150, 200) : d.x + rnd(-60, 60) : x, d ? headY(d) - 40 : y - 40, 1); let n = 0; for (const [a] of ride) if (!a.mv && !a.cold && d && Math.abs(a.x - d.x) < 60 && a.s.vcy > -200) { a.s.squash(-120); a.s.push(0, -430 * Math.sqrt(k)); n++; } if (!n && ok(tti) && !tti.mv) tti.hop(330); };
   // 줄 l의 q박에 fn(lead초 앞에)
   const cue = (l, L) => Snd.cues(L.map(([q, fn, lead = 0]) => [Snd.song.at(l, q) - lead, fn]));
-  // 낱말 토막마다 북에서 북으로, 콩콩콩에는 띠용이도 함께
-  function steps(l, f, n) {
-    const ko = word(l === 'l1' ? 0 : 1).ko, D = i => drums[i % n], go = (i, arc = 105, k = .55, ch = ko[i % n]) => () => { if (!Turn.on) glow(D(i)); if (ok(f)) hop(f, D(i), { t: .3, arc, on: () => { thump(D(i), k); kong(.5); if (ok(D(i))) name(D(i), ch); } }); }, T = .3, kk = i => () => { bob(tti, 92, .3, { on: () => { Fx.puff(tti.x, TTI.floor - 4, 2); } }); go(i, 95, .75, '콩')(); }; const L = []; for (let i = 0; i < (n === 2 ? 4 : 3); i++) L.push([i, go(i, 105, .55), T]); const last = n === 2 ? 1 : 2; [last, last - 1, 0].forEach((d, i) => L.push([4 + i, kk(d), T]));
-    const names = () => drums.forEach((d, i) => name(d, ko[i]));
-    // 두드려 두드려: 띠용이가 북을 보며 들썩, 북도 들썩. 한 번 더(16) → 유주가 콩콩콩(20) → "사과 나왔다!"(24)에 친구가 높이 폴짝
-    L.push([7.3, names], [8, () => { tti.look(640, 760); tti.face('grin', 1.2); }]); [8, 9, 10, 12, 13, 14].forEach((q, i) => L.push([q, () => { bob(i % 2 ? tti : f, 44, .3, { on: () => thump(D(i), .4) }); }, T]));
-    L.push([16, () => { tti.look(640, 760); tti.s.wobble(200); }]); [last, last - 1, 0].forEach((d, i) => L.push([20 + i, go(d, 110, .75, '콩'), T])); L.push([23.3, names], [24, go(n - 1, 100, .6), T], [26, go(0, 100, .6), T], [28, () => { bob(f, 190, .42, { on: () => { thump(D(0), 1); kong(.8); } }); bob(tti, 90); if (ok(f)) { Fx.sparkle(f.x, f.y - 60, 8); if (f.face) f.face('grin', 1.4); } Sfx.yay({ v: .45 }); }, .1]); cue(l, L);
-  }
-  async function line(k) {
-    const w = word(k), f = await pal(k, 0, 0, 200), l = LINE[k]; if (!ride.has(f) && !f.mv) hop(f, drums[0]); if (k === 0) { say('tti/back', { line: true }); say('guide/yourturn', { line: true }); } else if (k === 1) Sfx.play('tada', { v: .5 }); await release(k, [f.x, f.y]);
-    if (k === 0) await Clock.until(() => { const c = Snd.cur; return !c || c.k === 'guide/yourturn' || c.k === 'tti/back' && c.end - Snd.time() < .95; });   // 앞머리 북 두 마디 위에서 "따라 불러요!"
-    taps = []; beat = play(); glow(drums[0]); tti.dance(true); const p = Snd.sing('kong', { order: ids, lines: [l], layers: k === 0 ? ['mel', 'bass'] : ['mel', 'bass', 'gtr'], intro: k === 0, tail: false, turns: [l] }), T = Snd.turn('kong', l, 0), t0 = Snd.time() - Snd.song.now(); steps(l, f, w.n); if (k === 0) Snd.cues([0, 1, 2, 3, 3.5].map((q, i) => [q * Snd.song.P.b, () => { thump(drums[i % drums.length], .6); if (i !== 3 && !tti.mv && !tti.crouch) tti.hop(330 + i * 30); }])); Turn.go(T, { pal: tti, micX: w.n === 2 ? 730 : 590, y: 118, r: 64 }); pulse(); invite();
-    await p; tti.dance(false); beat = null; glow(null); if (ok(f)) Fx.hearts(f.x, f.y - 60, 3);
-    // 유주가 친 장단을 북이 그대로 한 번
-    if (k === 0) { let g = taps.filter(t => t > t0 + T.t0 - .35 && t < t0 + T.t1 + .2); if (g.length < 2) g = taps.slice(-6); g = Band.groove(g); if (g.length) { say('tti/yours'); const b0 = Snd.time() + .12; let n = 0; for (const q of g) { Band.hit('kong', 0, b0 + q * .5, 1.05); later(.12 + q * .5, () => { const d = drums[n++ % drums.length]; thump(d, 1.05); Fx.sparkle(d.x, headY(d) - 20, 4); Fx.notes(d.x, headY(d) - 40, 2); for (const [a] of ride) if (!a.mv && Math.abs(a.x - d.x) < 60) { a.s.squash(-120); a.s.push(0, -380); } if (!tti.mv && !tti.crouch) bob(tti, 46, .2); }); } await wait(.12 + g[g.length - 1] * .5 + .25); } }
-    if (f && k === 0) { perch(0, { t: .7, arc: 230, spin: 1 }); Sfx.play('hop1'); } await wait(.12);
-  }
   // 노래하는 동안 북들이 박마다 살짝 빛나요: "쳐 봐" 하는 손짓. 유주 차례에는 방울에게 자리를 내줘요
-  function pulse() { if (pul) pul.off(); pul = Snd.onBeat(n => { const L = drums.length ? drums : ok(big) ? [big] : []; if (Turn.on) { L.forEach(d => { d.next = false; }); return; } if (L[0] === big && Snd.song.now() < Snd.song.end - .6) big.next = true; L.forEach((d, i) => { if ((n + i) % 2 === 0) { d.squash(d === big ? 180 : 100); d.gl = Math.max(d.gl, .6); } }); if (n % 2 === 0) cheer(30); if (ok(ices[1]) && scene === 'line1') { ices[1].s.squash(90); ices[1].s.wobble(n % 2 ? 60 : -60); } }); }
+  function pulse() { if (pul) pul.off(); pul = Snd.onBeat(n => { const L = drums.length ? drums : ok(big) ? [big] : []; if (Turn.on) { L.forEach(d => { d.next = false; }); return; } if (L[0] === big && Snd.song.now() < Snd.song.end - .6) big.next = true; L.forEach((d, i) => { if ((n + i) % 2 === 0) { d.squash(d === big ? 180 : 100); d.gl = Math.max(d.gl, .6); } }); if (n % 2 === 0) cheer(30); if (ok(ices[1]) && scene === 'word1') { ices[1].s.squash(90); ices[1].s.wobble(n % 2 ? 60 : -60); } }); }
   // 노래 중에 유주가 할 일: 북 치기. 가만히 있으면 북이 움찔하고 손가락이 한 번 짚어 줘요. 한 번이라도 치면 한참 물러나 있어요
   function invite(first = true) {
     const song = Snd.song, L = drums.length ? drums : ok(big) ? [big] : [], d = L.reduce((a, b) => !a || Math.abs(b.x - 640) < Math.abs(a.x - 640) ? b : a, null), n = Hand.n, wait = first ? [1.2, 2, 1e9] : [4, 7, 1e9]; if (!song || !d) return;
     Help.until(() => { if (Hand.n !== n) { wait[0] = 5; wait[1] = 8; } return Snd.song !== song || Turn.on || !ok(d); }, { wait, nudge: () => d.nudge(), hand: () => ({ kind: 'tap', from: d === big ? [640, 640] : [d.x + d.w * .3, headY(d) + 16] }) }).catch(() => {});   // 손이 이름표를 가리지 않게 가죽 오른쪽
   }
-  // 살살 치면 콩콩콩, 크게 치면 쿵쿵쿵: 화면이 크기를 정해 줘요(세기는 재지 않아요)
-  async function line3() {
-    const g = await pal(2, 1170, 745, 230); sink(); tti.grow(TTI.h, .3); if (Math.abs(tti.x - TTI.x) > 8 || tti.mv) jump(tti, TTI.x, TTI.floor, { t: .36, arc: 60 }); await row(2, false, false, ROWL); g.wall = true; const gh = word(2).h * (word(2).stuck ? .74 : .88); if (Math.abs(g.x - 1170) > 20) { Sfx.whoosh(); jump(g, 1170, 745, { t: .6, arc: 260, h: gh, on: () => { Fx.puff(1170, 742, 4); } }); }
-    for (const i of [0, 1]) { const f = await pal(i, 1470, 640, 200); if (f.hide || f.z >= 0) { show_(f); f.H = SMALL(f) * .9; f.fit(true); f.s.set(1470, 500); } f.z = Z.item; later(.1 + i * .16, () => hop(f, drums[i], { x: ROWL[i], h: SMALL(f) * .9, t: .62, arc: 260, spin: -1, on: () => { thump(drums[i], .7); kong(.7); } })); } await release(2, [g.x, g.y - 120]); await wait(.2);
-    let k = 1; const all = [tti, fr[0], fr[1], g], H = all.map(a => a.H), size = (s, t) => { k = s; const e = s < 1 ? .74 : s > 1 ? 1.1 : 1; drums.forEach(d => { d.size('H', 247 * (s < 1 ? .6 : s > 1 ? 1.15 : 1), t, ease.back); }); all.forEach((a, i) => { if (!a.mv) a.size('H', H[i] * e, t, ease.back); }); }; taps = []; beat = play(() => k < 1 ? .5 : k > 1 ? 1.35 : 1); tti.dance(true); g.dance(true);
-    const p = Snd.sing('kong', { order: ids, lines: ['l3'], intro: false, tail: false }), every = (arc, x) => () => { all.forEach(a => bob(a, arc * (a === tti || a === g ? .85 : 1), .3)); later(.3, () => { drums.forEach(d => thump(d, x)); kong(x > 1 ? 1 : .4, x > 1 ? 'kung' : 'kong'); if (x > 1) { Stage.shake(4, .2); for (const a of [tti, g]) Fx.puff(a.x, a.floor - 4, 3); } }); };
-    pulse(); invite(); drums.forEach(d => { d.next = true; }); size(.6, .34); Sfx.play('squeak1', { v: .6 }); all.forEach(a => a.look && a.look(685, 640)); cue('l3', [[2, () => all.forEach((a, i) => i < 2 ? 0 : bob(a, 26, .24))], [4, every(26, .3), .3], [5, every(26, .3), .3], [6, every(30, .35), .3], [7.2, () => { size(1.15, .5); Sfx.play('stretch', { v: .8 }); }], [8, () => { drums.forEach(d => { thump(d, .7); }); tti.face('grin', 3); }], [9, every(60, .6), .3], [10.5, every(60, .6), .3], [12, every(150, 1.15), .3], [13, every(150, 1.15), .3], [14, every(185, 1.35), .3]]);
-    await p; beat = null; glow(null); size(1, .3); tti.dance(false); g.dance(false); Fx.burst(685, 420, 12);
-  }
-
   // ───── 5. 큰 공연 ─────
   // 작은 북들이 가운데로 모여 다시 큰북. 띠용이가 그 위에
   const GX = 1076;   // 손님 자리: 마이크에서 나온 음표가 얼굴을 지나가지 않게
@@ -3752,10 +3727,10 @@ const Ep3 = (() => {
   async function show() {
     const sayT = () => say('guide/together', { line: true }); sayT(); await gather(); const g = guest, all = [tti, fr[0], fr[1], g], WD = [0, 1, 2].map(i => word(i)); Stage.add(spot, spot.z); tti.dance(true); g.dance(true); let lead = null; await Clock.until(() => !Snd.cur || Snd.cur.end - Snd.time() < .9); let hits = 0;
     const base = play(); beat = (x, y) => { hits++; base(x, y); if (!who && lead && ok(lead) && !lead.mv && !lead.cold) { lead.s.squash(-160); lead.s.push(0, -460); Fx.notes(lead.x, lead.y - lead.h * .5, 1); if (lead === fr[0]) Sfx.play('shake', { v: .5 }); } };
-    let p = Snd.sing('kong', { order: ids, lines: ['l1', 'l2', 'l3'], tail: false, turns: ['l1', 'l2'] }); pulse(); sway(); big.next = true; invite();
+    let p = Snd.sing('kong', { order: ids, lines: ['l1', 'l3'], tail: false, turns: ['l1'] }); pulse(); sway(); big.next = true; invite();
     const star = a => () => { if (lead && lead.tex) lead.lit = 0; lead = a; if (a && a.tex) a.lit = .3; if (a) spot.at(a, a === tti ? 1.3 : 1); else spot.to = 0; }, one = (a, arc = 120, k = 0) => () => bob(a, arc, .3, { on: () => { if (k) { thump(big, k); kong(.5); } Fx.puff(a.x, a.floor - 6, 2); } }), kkk = (q, arc) => [0, 1, 2].map(i => [q + i, () => { bob(tti, arc, .3, { on: () => { thump(big, .8); kong(.6); } }); }, .3]);
     const verse = (l, a, n) => { const L = [[-.6, star(a)], ...(n === 2 ? [0, 1, 2, 3] : [0, 1, 2]).map(q => [q, one(a), .3]), [4, star(tti), .1], ...kkk(4, 80), [7.6, star(a)], ...[8, 9, 10, 12, 13, 14].map((q, i) => [q, one(i % 2 ? tti : a, 60), .3]), [16, star(tti)], ...kkk(20, 80), [23.6, star(a)], [24, one(a, 80), .3], [26, one(a, 80), .3], [28, one(a, 200, .9), .3], [28, () => { if (ok(a)) Fx.sparkle(a.x, a.y - 60, 8); }]]; cue(l, L); };
-    verse('l1', all[1], WD[0].n); verse('l2', all[2], WD[1].n); const T1 = Snd.turn('kong', 'l1', 0), T2 = Snd.turn('kong', 'l2', 0), M = { pal: tti, micX: 866, y: 94, r: 54 }; const T3 = Snd.song.at('l2', 0); Turn.go(T1, M); Snd.cues([[T3 + .1, () => Turn.go(T2, M)], [T1.t1 + .4, () => invite(false)], [T2.t1 + .4, () => invite(!hits)]]);
+    verse('l1', all[1], WD[0].n); const T1 = Snd.turn('kong', 'l1', 0), M = { pal: tti, micX: 866, y: 94, r: 54 }; Turn.go(T1, M); Snd.cues([[T1.t1 + .4, () => invite(!hits)]]);
     // 살살 부르면 모두 작아지고, 크게 부르면 모두 커져요. 뛰는 중이면 뛰면서 커져요
     let hk = 1; const H = all.map(a => a.H), sz = (s, t) => () => { hk = s < 1 ? .74 : s > 1 ? 1.07 : 1; big.size('H', 340 * s, t, ease.back); all.forEach((a, i) => { if (!a.mv && !a.cold) a.size('H', H[i] * hk, t, ease.back); }); }, every = (arc, k) => [() => { all.forEach((a, i) => bob(a, arc, .3, { h: H[i] * hk })); later(.3, () => { thump(big, k); if (k > 1) { Stage.shake(4, .2); for (const a of all) if (a !== tti) Fx.puff(a.x, a.floor - 4, 2); kong(1, 'kung'); } else kong(.35); }); }, .3];
     let poses = null; cue('l3', [[-.7, () => { star(null)(); sz(.62, .4)(); Sfx.play('squeak1', { v: .5 }); }], ...[0, 1, 2, 3].map(q => [q, ...every(20, .2)]), ...[4, 5, 6].map(q => [q, ...every(34, .3)]), [7.2, () => { sz(1.06, .5)(); Sfx.play('stretch', { v: .6 }); }], ...[8, 9, 10, 11].map(q => [q, ...every(56, .6)]), ...[12, 13, 14].map(q => [q, ...every(120, 1.15)]), [15.35, () => { poses = mid(all); }]]);
@@ -3806,13 +3781,13 @@ const Ep3 = (() => {
     await wait(.4); await Help.until(() => n > 1 && Clock.t - nap > 4 || Clock.t - nap > 7, { wait: [2.2, 3.4, 99], hand: () => { const b = tti.bubbleAt(); return { kind: 'tap', from: [b[0], b[1]] }; } }); await wait(1); Snd.bed(null); Fx.aurora(.25);
   }
 
-  const SCENES = [['open', open], ['word1', () => words(0)], ['line1', () => line(0)], ['word2', () => words(1)], ['line2', () => line(1)], ['word3', () => words(2)], ['line3', line3], ['show', show], ['finale', finale], ['sleep', sleep]];
+  const SCENES = [['open', open], ['word1', () => words(0)], ['word2', () => words(1)], ['word3', () => words(2)], ['show', show], ['finale', finale], ['sleep', sleep]];
   const roundOf = r => ROUNDS[((r || 1) - 1) % 3];
   const E = {
     id: 3, lastEnd: null,
-    get need() { const r = roundOf(typeof App !== 'undefined' && App.round ? App.round(3) : 1); return { song: ['kong'], img: ['bg_snow', ...NOTE, 'hand', 'mic', 'star', 'ice', 'snowcap', 'drum', 'igloo', 'mound', 'snowball', 'maracas', W[r[0]].img, W[r[1]].img], pal: ['penguin', W[r[2]].pal], voice: [...'oh help out hide back yours freeze higher dizzy tickle sleep kong kung follow soft loud all kong1'.split(' ').map(k => 'tti/' + k), ...r.map(k => 'tti/' + k), ...[...new Set(r.flatMap(k => SONGS.songs.kong.say[k]))].map(k => 'tti/' + k), 'guide/n1', 'guide/n2', 'guide/n3', 'guide/together', 'guide/yourturn', 'guide/drum'] }; },
+    get need() { const r = roundOf(typeof App !== 'undefined' && App.round ? App.round(3) : 1); return { song: ['kong'], img: ['bg_snow', ...NOTE, 'hand', 'mic', 'star', 'ice', 'snowcap', 'drum', 'igloo', 'mound', 'snowball', 'maracas', W[r[0]].img, W[r[1]].img], pal: ['penguin', W[r[2]].pal], voice: [...'oh help hide back freeze higher dizzy tickle sleep kong kung follow soft loud all kong1'.split(' ').map(k => 'tti/' + k), ...r.map(k => 'tti/' + k), ...[...new Set(r.flatMap(k => SONGS.songs.kong.say[k]))].map(k => 'tti/' + k), 'guide/n1', 'guide/n2', 'guide/n3', 'guide/together', 'guide/yourturn', 'guide/drum'] }; },
     async build(round) {
-      ids = roundOf(round); this.lastEnd = ids[2]; drums = []; fr = [null, null]; ices = [null, null]; taps = []; extra = []; guest = igloo = mound = ball = null; beat = null; capped = half = false; wild = -99; clip = false; ride.clear(); spot.k = spot.to = 0; Stage.bg('snow'); Fx.snowfall(24); Stage.color(3, 640, 400, 0); Stage.mood('day', 0);
+      ids = roundOf(round); this.lastEnd = ids[2]; drums = []; fr = [null, null]; ices = [null, null]; extra = []; guest = igloo = mound = ball = null; beat = null; capped = false; wild = -99; clip = false; ride.clear(); spot.k = spot.to = 0; Stage.bg('snow'); Fx.snowfall(24); Stage.color(3, 640, 400, 0); Stage.mood('day', 0);
       big = await drum(640, 760, 340, 1); tti = rig(await Pal.make('penguin', { x: 640, floor: 476, h: 300 })); tti.on = { down: (x, y) => { if (y >= 420) strike(x, y); }, tap: flopGag }; await pal(0, 262, 740, 170); await pal(1, 1050, 740, 170); for (const f of fr) { f.H = Math.min(180, 214 / f.ar); f.fit(); f.s.stand(f.x, 740); } hang();
       // 놀이 도중에 처음 그리면 노래와 북 사이에 멈칫해요. 막이 덮인 동안 하나씩 미리 그려 둬요(큰 글자는 화면 밖에 잠깐 띄워서)
       const far = s => () => Fx.word(s, -6000, -6000, { t: .01 }), K0 = Object.keys(EYE); for (const f of [plate, rime, () => Turn.warm(), ...ids.flatMap(k => [...W[k].ko].map((c, i) => () => tagOf(c, i))), ...[0, 1, 2].map(i => () => tagOf('콩', i)), ...ids.map(k => far(W[k].ko)), far('123'), ...K0.filter(k => fr.some(f => f.key === k)).map(k => () => lidOf(k))]) { f(); await wait(.01); }
