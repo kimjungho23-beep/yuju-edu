@@ -199,7 +199,7 @@ body[data-mode=home] #parent .tr{fill:#307eb1bb;stroke:#fffded;stroke-width:6}
       <section><h3>쓱쓱 노래</h3><p>동글동글 쓱쓱쓱<br>돌려라 돌려라<br>한 번 더 <b>쓱쓱쓱</b><br>비눗방울 됐다</p><p>기역 기역 쓱쓱쓱<br>꺾어라 꺾어라<br>한 번 더 <b>쓱쓱쓱</b><br>미끄럼틀 됐다</p><p>길쭉길쭉 쓱쓱쓱<br>내려라 내려라<br>한 번 더 <b>쓱쓱쓱</b><br>높은 로켓 됐다</p></section>
       <section><h3>콩콩 노래</h3><p>사과사과 콩콩콩<br>두드려 두드려<br>한 번 더 <b>콩콩콩</b><br>사과 나왔다</p><p>바나나 콩콩콩<br>두드려 두드려<br>한 번 더 <b>콩콩콩</b><br>바나나 나왔다</p><p>살살 치면 콩콩콩<br>크게 치면 쿵쿵쿵</p></section>
     </div>
-    <footer><span>판 번호 2.8</span><span id="fps"></span></footer>
+    <footer><span>판 번호 2.9</span><span id="fps"></span></footer>
     <i class="fuse"></i>
   </div>
 </div>
@@ -2043,7 +2043,7 @@ const Turn = (() => {
 </script>
 <script>
 // 글자 관(2편): 길까지의 거리 d와 길에서의 자리 s를 한 번 셈해 두고(160칸), 말랑한 그물 위에 볼록하게 칠해요.
-// 길은 0~1 칸 안의 토막들. L=곧은 줄, B=굽은 줄(베지에), A=동그라미
+// 길은 0~1 칸 안의 토막들. L=곧은 줄, B=굽은 줄(베지에), A=동그라미. M을 또 적으면 손을 떼고 새 획을 시작해요(P처럼 획이 여럿인 글자)
 // ── 쓰는 법 ──
 //  const g = await Glyph.make('o', { x, floor, h, z });   말랑한 몸(Item.Body)이라 squash·poke·at·go·after가 모두 돼요
 //  g.rub(x, y, x0, y0) → 0~1     앞 자리에서 지금 자리까지 문지르기. g.near = 방금 길에 닿았는지. 82%면 나머지는 저절로 차요(g.full, 다 차면 g.done)
@@ -2061,6 +2061,7 @@ const GLYPH = {
   one:     { mark: '1', d: [['M', .5, .14], ['L', .5, .86]] },
   two:     { mark: '2', d: [['M', .25, .34], ['B', .27, .08, .76, .08, .74, .38], ['B', .72, .56, .36, .66, .24, .82], ['L', .78, .82]] },
   three:   { mark: '3', d: [['M', .26, .25], ['B', .38, .09, .74, .11, .73, .31], ['B', .72, .45, .58, .48, .46, .48], ['B', .62, .48, .78, .53, .77, .69], ['B', .76, .90, .38, .92, .23, .75]] },
+  P:       { mark: 'P', d: [['M', .30, .14], ['L', .30, .86], ['M', .41, .16], ['L', .50, .16], ['B', .80, .16, .80, .54, .50, .54], ['L', .41, .54]] },
 };
 const Glyph = (() => {
   const N = 96, S = 160, R = .092, C = 64;   // 길 점 수, 셈 칸, 관 반지름(칸 폭 비율), 칠하는 칸 수
@@ -2068,25 +2069,25 @@ const Glyph = (() => {
     N, S, R,
     // 길을 고른 간격의 점 N개로: [{x,y}], 길이
     path(k) {
-      const P = []; let x = 0, y = 0;
+      const P = [], up = new Set(); let x = 0, y = 0;
       for (const [c, ...a] of GLYPH[k].d) {
-        if (c === 'M') { [x, y] = a; P.push([x, y]); }
+        if (c === 'M') { [x, y] = a; if (P.length) up.add(P.length); P.push([x, y]); }
         else if (c === 'A') for (let i = 0; i <= 200; i++) { const t = -Math.PI / 2 - i / 200 * Math.PI * 2; P.push([a[0] + Math.cos(t) * a[2], a[1] + Math.sin(t) * a[2]]); }
         else if (c === 'L') { for (let i = 1; i <= 60; i++) P.push([x + (a[0] - x) * i / 60, y + (a[1] - y) * i / 60]); [x, y] = a; }
         else { for (let i = 1; i <= 80; i++) { const t = i / 80, u = 1 - t; P.push([u * u * u * x + 3 * u * u * t * a[0] + 3 * u * t * t * a[2] + t * t * t * a[4], u * u * u * y + 3 * u * u * t * a[1] + 3 * u * t * t * a[3] + t * t * t * a[5]]); } x = a[4]; y = a[5]; }
       }
-      const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = D[D.length - 1], o = []; let j = 0;
-      for (let i = 0; i < N; i++) { const w = i / (N - 1) * L; while (j < D.length - 2 && D[j + 1] < w) j++; const q = (w - D[j]) / Math.max(1e-6, D[j + 1] - D[j]); o.push({ x: P[j][0] + (P[j + 1][0] - P[j][0]) * q, y: P[j][1] + (P[j + 1][1] - P[j][1]) * q }); } o.len = L; return o;
+      const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + (up.has(i) ? 0 : Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]))); const L = D[D.length - 1], o = []; let j = 0;
+      for (let i = 0; i < N; i++) { const w = i / (N - 1) * L; while (j < D.length - 2 && D[j + 1] < w) j++; const q = (w - D[j]) / Math.max(1e-6, D[j + 1] - D[j]); o.push({ x: P[j][0] + (P[j + 1][0] - P[j][0]) * q, y: P[j][1] + (P[j + 1][1] - P[j][1]) * q }); } o.len = L; o.gap = [...up].map(i => { let q = 0; while (q < N - 1 && q / (N - 1) * L <= D[i]) q++; return q - 1; }); return o;   // gap: 이 점과 다음 점 사이는 손을 뗀 곳
     },
     // 거리(d/R)와 자리 s, 알파 64칸(말랑한 몸용). 꺾인 안쪽이나 두 획이 만나는 곳은 가까운 획끼리 자리를 섞어서 색이 뚝 끊기지 않게
     field(k) { const g = this.rows(k); let r; do r = g.next(); while (!r.done); return r.value; },
     // 같은 셈을 여덟 번에 나눠서: 줄 스무 개마다 한 번 쉬어 갈 수 있어요(쉴지는 부르는 쪽이 정해요)
     *rows(k) {
-      const p = this.path(k), d = new Float32Array(S * S), s = new Float32Array(S * S), a = new Uint8Array(4096), n = p.length - 1, A = new Float64Array(n * 5), q = new Float64Array(n), w = new Float64Array(n);
+      const p = this.path(k), d = new Float32Array(S * S), s = new Float32Array(S * S), a = new Uint8Array(4096), n = p.length - 1, cut = new Set(p.gap), A = new Float64Array(n * 5), q = new Float64Array(n), w = new Float64Array(n);
       for (let i = 0; i < n; i++) { const ex = p[i + 1].x - p[i].x, ey = p[i + 1].y - p[i].y; A.set([p[i].x, p[i].y, ex, ey, 1 / (ex * ex + ey * ey + 1e-12)], i * 5); }
       const row = y => { for (let x = 0; x < S; x++) {
         const X = (x + .5) / S, Y = (y + .5) / S; let b = 9, bs = 0;
-        for (let i = 0, o = 0; i < n; i++, o += 5) { const dx = X - A[o], dy = Y - A[o + 1]; let t = (dx * A[o + 2] + dy * A[o + 3]) * A[o + 4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = dx - A[o + 2] * t, ey = dy - A[o + 3] * t, l = Math.sqrt(ex * ex + ey * ey); q[i] = l; w[i] = (i + t) / n; if (l < b) { b = l; bs = w[i]; } }
+        for (let i = 0, o = 0; i < n; i++, o += 5) { if (cut.has(i)) { q[i] = 9; continue; } const dx = X - A[o], dy = Y - A[o + 1]; let t = (dx * A[o + 2] + dy * A[o + 3]) * A[o + 4]; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = dx - A[o + 2] * t, ey = dy - A[o + 3] * t, l = Math.sqrt(ex * ex + ey * ey); q[i] = l; w[i] = (i + t) / n; if (l < b) { b = l; bs = w[i]; } }
         if (b < R * 1.2) { let m = 0, v = 0; for (let i = 0; i < n; i++) { const e = q[i] - b; if (e > .07 || Math.abs(w[i] - bs) > .22) continue; const g = Math.exp(-e / .011); m += g; v += g * w[i]; } bs = v / m; }
         d[y * S + x] = b / R; s[y * S + x] = bs;
       } };
@@ -2147,7 +2148,7 @@ void main(){
     // ── 자리 ── 칸 밖(u,v가 0보다 작거나 1보다 큰 곳)도 이어서 셈해요
     at(u, v, o = {}) { const s = this.s, a = clamp(u, 0, 1), b = clamp(v, 0, 1); s.at(a, b, o); if (a !== u || b !== v) { const d = .1, p = s.at(clamp(a + (a > .5 ? -d : d), 0, 1), b, Q1), sx = a > .5 ? -1 : 1, ox = o.x, oy = o.y, vx = (p.x - ox) / d * sx, vy = (p.y - oy) / d * sx, r = s.at(a, clamp(b + (b > .5 ? -d : d), 0, 1), Q1), sy = b > .5 ? -1 : 1; o.x = ox + vx * (u - a) + (r.x - ox) / d * sy * (v - b); o.y = oy + vy * (u - a) + (r.y - oy) / d * sy * (v - b); } return o; }
     // 길 위의 자리 0~1 → [x,y]
-    way(t) { const p = this.q.p, f = clamp(t, 0, 1) * (N - 1), i = Math.min(N - 2, f | 0), e = f - i, a = this.at(lerp(p[i].x, p[i + 1].x, e), lerp(p[i].y, p[i + 1].y, e), Q0); return [a.x, a.y]; }
+    way(t) { const p = this.q.p, f = clamp(t, 0, 1) * (N - 1), i = Math.min(N - 2, f | 0), e = p.gap.includes(i) ? Math.round(f - i) : f - i, a = this.at(lerp(p[i].x, p[i + 1].x, e), lerp(p[i].y, p[i + 1].y, e), Q0); return [a.x, a.y]; }
     get mid() { const b = this.q.box, a = this.at((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Q0); return [a.x, a.y]; }
     get top() { return this.at((this.q.box[0] + this.q.box[2]) / 2, this.q.box[1], Q0).y; }
     // 가운데(잉크의 가운데)를 y에 두려면 바닥은 어디인가
@@ -2155,11 +2156,16 @@ void main(){
     hit(x, y) { const u = this.s.inv(x, y, Q0), b = this.q.box, H = this.s.h, px = Math.max(.04, (120 / H - (b[2] - b[0])) / 2), py = Math.max(.04, (120 / H - (b[3] - b[1])) / 2); return u.u > b[0] - px && u.u < b[2] + px && u.v > b[1] - py && u.v < b[3] + py; }
 
     // ── 칠하기 ──
+    // 두 칸 사이에 손을 뗀 곳이 있는지(다음 획이 덩달아 칠해지지 않게)
+    lifted(i, c) { for (const g of this.q.p.gap) { const e = (g + .5) / (N - 1) * (C - 1); if ((i - e) * (c - e) < 0) return true; } return false; }
+    // 몇째 획까지 다 칠했나
+    get strokes() { const G = [...this.q.p.gap.map(g => (g + .5) / (N - 1) * (C - 1)), C]; let n = 0, i = 0; for (const e of G) { for (; i < e && i < C; i++) if (!this.want[i]) return n; n++; } return n; }
     get ratio() { let n = 0; for (let i = 0; i < C; i++) n += this.want[i]; return n / C; }
     // 손가락이 지나간 줄에서 가장 가까운 길을 찾아, 95 안이면 그 언저리를 칠해요. 가로로 문질러도 동그라미로 문질러도 돼요
     rub(x, y, x0 = x, y0 = y) {
-      if (this.full) return 1; const s = this.s, H = s.h, a = s.inv(x0, y0, Q1), au = a.u, av = a.v, b = s.inv(x, y, Q2), p = this.q.p, far = Math.max(95 / H, .15), w = 44 / H / p.len * C, l = Math.hypot(b.u - au, b.v - av), n = Math.max(1, Math.ceil(l * H / 12)); this.near = false; let fresh = 0;
-      for (let q = 1; q <= n; q++) { const U = lerp(au, b.u, q / n), V = lerp(av, b.v, q / n); let m = 9, j = 0; for (let i = 0; i < N; i++) { const dx = p[i].x - U, dy = p[i].y - V, d = dx * dx + dy * dy; if (d < m) { m = d; j = i; } } if (m > far * far) continue; this.near = true; this.last = j / (N - 1); const c = j / (N - 1) * (C - 1); for (let i = Math.ceil(c - w); i <= c + w; i++) { let t = i; if (this.closed) t = (i + C) % C; else if (i < 0 || i >= C) continue; if (!this.want[t]) { this.want[t] = 1; fresh++; } } }
+      if (this.full) return 1; const s = this.s, H = s.h, a = s.inv(x0, y0, Q1), au = a.u, av = a.v, b = s.inv(x, y, Q2), p = this.q.p, far = Math.max(95 / H, .15), w = 44 / H / p.len * C, l = Math.hypot(b.u - au, b.v - av), n = Math.max(1, Math.ceil(l * H / 12)); this.near = false; let fresh = 0; const st = p.gap.length ? this.strokes : 0, 쓴 = st && st <= p.gap.length ? p.gap[st - 1] : -1;   // 다 쓴 획 옆에서는 아직 안 쓴 획을 먼저 골라요
+      for (let q = 1; q <= n; q++) { const U = lerp(au, b.u, q / n), V = lerp(av, b.v, q / n); let m = 9, j = 0; for (let i = 0; i < N; i++) { const dx = p[i].x - U, dy = p[i].y - V, d = (dx * dx + dy * dy) * (i <= 쓴 ? 4 : 1); if (d < m) { m = d; j = i; } } if (m > far * far) continue; this.near = true; this.last = j / (N - 1); const c = j / (N - 1) * (C - 1); for (let i = Math.ceil(c - w); i <= c + w; i++) { let t = i; if (this.closed) t = (i + C) % C; else if (i < 0 || i >= C || this.lifted(i, c)) continue; if (!this.want[t]) { this.want[t] = 1; fresh++; } } }
+      for (const g of p.gap) { const e = Math.floor((g + .5) / (N - 1) * (C - 1)); let i = 0; while (i <= e && this.want[i]) i++; if (i <= e && e - i < 4) for (; i <= e; i++) if (!this.want[i]) { this.want[i] = 1; fresh++; } }   // 획 끝이 조금 남으면 저절로 채워요
       this.fresh = fresh; if (fresh) this.dirty = true; const r = this.ratio; if (r >= .82) { this.finish(); return 1; } return r;
     }
     ink(r) { if (this.full) return; const n = Math.round(clamp(r, 0, 1) * C); for (let i = 0; i < n; i++) if (!this.want[i]) { this.want[i] = 1; this.dirty = true; } if (n >= C) { this.full = true; } }
@@ -2173,7 +2179,7 @@ void main(){
     first() { if (this.full) return -1; for (let i = 0; i < C; i++) if (!this.want[i]) return i; return -1; }
     next() { const i = this.first(); return i < 0 ? null : this.way(i / (C - 1)); }
     // 다음에 칠할 길: 안 칠한 첫 점부터 길의 part만큼
-    ahead(part = .3, n = 14) { const i = this.first(); if (i < 0) return [this.way(1)]; const a = i / (C - 1), b = Math.min(1, a + part), o = []; for (let k = 0; k < n; k++) o.push(this.way(lerp(a, b, k / (n - 1)))); return o; }
+    ahead(part = .3, n = 14) { const i = this.first(); if (i < 0) return [this.way(1)]; let a = i / (C - 1), b = Math.min(1, a + part); const o = []; for (const g of this.q.p.gap) { const e = g / (N - 1); if (a < e) b = Math.min(b, e); } for (let k = 0; k < n; k++) o.push(this.way(lerp(a, b, k / (n - 1)))); return o; }
     flow(v = 0) { this.fw = v; }
     // 길을 따라 지나가는 빛
     gleam(t = .7, a = .9) { this.gl = { x: -.15, v: 1.3 / t, a }; }
