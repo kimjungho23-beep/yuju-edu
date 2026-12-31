@@ -15,23 +15,23 @@ TALES.heungbu = (() => {
   return {
     title: '흥부와 놀부', next: 'nolbu', part: [0, 16], bg: 'land', amb: 'birds', floor: 690,
     cast: { 아빠: { voice: 'Umbriel' }, 엄마: { voice: 'Sulafat' }, 아이: { voice: 'Leda' } },
-    vol: { hb_saw: .7, hb_rice: 1.6, hb_build: 2, hb_gold: .6, hb_tweet: .6, hb_tweet2: .6 },
+    vol: { hb_saw: .7, hb_rice: 1.6, hb_build: 2, hb_gold: .4, hb_tweet: .5, hb_tweet2: .48 },
     scenes: [
       {   // 1. 흥부네
         async set(t) { this.s = await t.open('home', { loop: true }); },
         async play(t) {
           await t.say('옛날 옛날, 마음씨 착한 흥부네가 살았어요.');
           await t.say('지붕 밑에는 제비네 집도 있었지요.');
-          await t.tap(() => this.s.xy(.77, .13)); Sfx.play('hb_tweet'); const [x, y] = this.s.xy(.77, .16); Fx.notes(x, y, 4); await wait(1.2);
+          await t.tap(() => this.s.xy(.77, .13), 'hb_tweet'); const [x, y] = this.s.xy(.77, .16); Fx.notes(x, y, 4); await wait(1.2);
           await t.say('안녕, 제비야!', '아이');
         },
       },
       {   // 2. 다친 제비
         async set(t) { this.s = await t.open('hurt', { loop: true }); t.reel('bandage', 'wrap'); },
         async play(t) {
-          Sfx.play('hb_tweet2'); await t.say('어머나! 제비가 다리를 다쳤네.', '엄마');
+          Sfx.play('hb_tweet2'); await wait(.32); await t.say('어머나! 제비가 다리를 다쳤네.', '엄마');
           await t.say('호, 하고 불어 줄까요?');
-          await t.tap(() => this.s.xy(.52, .83)); Sfx.play('whoosh'); 반짝(this.s, .52, .8); await wait(.6); Sfx.play('hb_tweet2');
+          await t.tap(() => this.s.xy(.52, .83), 'whoosh'); 반짝(this.s, .52, .8); await wait(.6); Sfx.play('hb_tweet2');
           const b = t.film('bandage', { loop: true, fade: .5 }); t.reel('wrapped');
           await t.say('천으로 살살 감아 주자.', '아빠');
           let w = null; await t.rub(() => b.xy(.52, .8), 14, (k, x, y) => { w = w || t.film('wrap', { fade: .4 }); Fx.sparkle(x, y, 2); });
@@ -44,7 +44,7 @@ TALES.heungbu = (() => {
         async play(t) {
           await t.say('제비가 다 나아서 훨훨 날아가요.');
           await t.say('손을 흔들어 줄까요?');
-          const hit = await t.tap(() => this.s.xy(.42, .17)); Sfx.play('hb_tweet'); Fx.hearts(...(Array.isArray(hit) ? hit : this.s.xy(.42, .17)), 7);
+          const hit = await t.tap(() => this.s.xy(.42, .17), 'hb_tweet'); Fx.hearts(...(Array.isArray(hit) ? hit : this.s.xy(.42, .17)), 7);
           await t.say('잘 가, 제비야! 또 만나!', '아이');
         },
       },
@@ -55,7 +55,7 @@ TALES.heungbu = (() => {
           몰래(s.at(2.2).then(() => { Sfx.play('ding'); 반짝(s, .383, .486, 10); }));
           await t.say('따뜻한 봄이 오자, 제비가 돌아왔어요!');
           await t.say('입에 물고 온 건, 박씨예요!');
-          await t.tap(() => s.xy(.383, .486)); Sfx.play('star'); 반짝(s, .383, .486, 18, '#ffe9a0');
+          await t.tap(() => s.xy(.383, .486), 'star'); 반짝(s, .383, .486, 18, '#ffe9a0');
           await t.say('고맙다, 제비야. 잘 심어 볼게.', '아빠');
         },
       },
@@ -66,7 +66,7 @@ TALES.heungbu = (() => {
           await t.say('물을 줄까요?');
           await t.tap(() => this.s.xy(.5, .86));
           for (let i = 0; i < 3; i++) { const [x, y] = this.s.xy(.44 + i * .06, .74); Fx.splash(x, y, 9); Sfx.play('splash2'); await wait(.35); }
-          const v = t.film('vine', { fade: .4 }); Sfx.play('stretch'); await t.say('쑥쑥 자라라!', '아이');
+          const v = t.film('vine', { fade: .4 }); Sfx.play('stretch', { v: .68 }); await wait(.3); await t.say('쑥쑥 자라라!', '아이');
           await v.at(3.4); Sfx.play('tada'); 반짝(v, .35, .3); 반짝(v, .6, .3);
           await t.say('지붕 위에 커다란 박이 열렸어요!');
         },
@@ -79,7 +79,7 @@ TALES.heungbu = (() => {
           const 노래 = await 톱질(t, this.s); await 노래.next(10.43, 2); await 노래.at(11.2);
           const r = t.film('rice', { fade: .35 }); await r.at(1.7); Sfx.play('hb_rice'); 반짝(r, .49, .66, 20, '#ffffff'); await 노래.done(); await wait(1);
           await t.say('우아, 하얀 쌀이 가득해요!', '아이');
-          await t.tap(() => r.xy(.49, .74)); Sfx.play('hb_rice'); 반짝(r, .49, .7, 20, '#ffffff'); await wait(.8);
+          await t.tap(() => r.xy(.49, .74), 'hb_rice'); 반짝(r, .49, .7, 20, '#ffffff'); await wait(.8);
         },
       },
       {   // 7. 둘째 박: 금은보화
@@ -90,7 +90,7 @@ TALES.heungbu = (() => {
           const 노래 = await 톱질(t, this.s); await 노래.next(26.43, 2); await 노래.at(27.2);
           const r = t.film('treasure', { fade: .35 }); await r.at(1.4); Sfx.play('hb_gold'); 반짝(r, .49, .66, 26, '#ffe27a'); await 노래.done(); await wait(1);
           await t.say('어머나, 반짝반짝 금은보화네!', '엄마');
-          await t.tap(() => r.xy(.49, .74)); Sfx.play('hb_gold'); 반짝(r, .49, .7, 26, '#ffe27a'); await wait(.8);
+          await t.tap(() => r.xy(.49, .74), 'hb_gold'); 반짝(r, .49, .7, 26, '#ffe27a'); await wait(.8);
         },
       },
       {   // 8. 셋째 박: 새집

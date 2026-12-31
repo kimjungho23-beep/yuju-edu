@@ -19,7 +19,7 @@ TALES.kongjwi = (() => {
       s.speed(끝 ? (s.t < s.T - .05 ? 끝 : 0) : d > .04 ? clamp(d * 1.8, .25, 1) : k >= 1 && s.t < s.T * .8 ? .26 : 0);   // 다 만진 뒤 노래를 기다리는 동안에도 조금씩 움직여요
     }, draw() { } }, Z.back);
     노래.loop(절[n], 4);
-    await t.rub(() => 곳(s, Math.min(1, s.t / s.T)), 많이, (q, x, y) => { k = q; if (Clock.t - 민 > .16) { 민 = Clock.t; 만질때(x, y); } });
+    await t.rub(() => 곳(s, Math.min(1, s.t / s.T)), 많이, (q, x, y) => { k = q; if (Clock.t - 민 > .26) { 민 = Clock.t; 만질때(x, y); } });
     await 뒷소절(노래, n); 끝 = clamp((s.T - s.t) / (마디 * 2 - .5), .2, 1.2); await 노래.done(); await wait(.8);
   }
   return {
@@ -42,7 +42,7 @@ TALES.kongjwi = (() => {
           await t.say('이 호미로 돌밭을 다 매거라!', '새어머니');
           const s = t.film('snap', { stop: true, fade: .5 });
           await t.say('나무 호미로 콕! 땅을 파 볼까요?');
-          await t.tap(() => s.xy(.42, .79)); Sfx.play('squish1'); const [x, y] = s.xy(.42, .79); Fx.crumbs(x, y, 8, [.55, .4, .28]);
+          await t.tap(() => s.xy(.42, .79), 'squish1'); const [x, y] = s.xy(.42, .79); Fx.crumbs(x, y, 8, [.55, .4, .28]);
           s.go(); await s.at(1.4); Sfx.play('thud'); { const [a, b] = s.xy(.36, .8); Fx.crumbs(a, b, 10, [.55, .4, .28]); } await s.at(2.55); Sfx.play('crunch2'); 반짝(s, .47, .5, 8); await wait(.3);
           await t.say('호미가 뚝 부러졌어요.'); await s.at(3.7);
           await t.say('어떡하지? 돌이 너무 많아.', '콩쥐');
@@ -63,7 +63,7 @@ TALES.kongjwi = (() => {
           await t.say('이 독에 물을 가득 채워라!', '새어머니');
           await t.say('어? 물이 줄줄 새네!', '콩쥐');
           await t.say('독 밑에 난 구멍을 톡 눌러 주세요!');
-          const [x, y] = 자리(await t.tap(() => s.xy(.58, .69)), s, .58, .69); Sfx.play('splash2'); Fx.splash(x, y); await wait(.5);
+          const [x, y] = 자리(await t.tap(() => s.xy(.58, .69), 'splash2'), s, .58, .69); Fx.splash(x, y); await wait(.5);
           const r = t.film('toad', { loop: true, fade: .35 }); t.reel('fill'); Sfx.play('hop1'); await wait(.3); Sfx.play('boing'); 반짝(r, .58, .72, 16);
           await t.say('두꺼비가 구멍을 꼭 막아 줬어요!');
         },
@@ -72,8 +72,8 @@ TALES.kongjwi = (() => {
         async set(t) { this.s = await t.open('fill', { stop: true }); t.reel('cheer'); },
         async play(t) {
           await t.say('독을 꾹꾹 눌러 물을 채워 주세요!');
-          await 돕기(t, this.s, 1, s => s.xy(.62, .5), (x, y) => { Sfx.play('splash2', { v: .45 }); Fx.splash(x, y); }, 24);
-          const r = t.film('cheer', { loop: true, fade: .35 }); Sfx.play('tada'); 반짝(r, .62, .4, 20, '#bfe8ff');
+          await 돕기(t, this.s, 1, s => s.xy(.62, .5), (x, y) => { Sfx.play('splash2', { v: .32 }); Fx.splash(x, y); }, 24);
+          const r = t.film('cheer', { loop: true, fade: .35 }); Sfx.play('star', { v: .7 }); 반짝(r, .62, .4, 20, '#bfe8ff'); await wait(.55);
           await t.say('와, 물이 가득 찼어요!'); await wait(.5);
         },
       },
@@ -95,8 +95,8 @@ TALES.kongjwi = (() => {
           await t.say('하늘에서 선녀가 내려왔어요.');
           await t.say('착한 콩쥐야, 잔치에 가렴.', '선녀');
           await t.say('고운 옷을 톡 눌러 볼까요?');
-          await t.tap(() => s.xy(.57, .43)); Sfx.play('sparkle'); 반짝(s, .57, .43, 20); 반짝(s, .33, .7, 34, '#ffe9a0');
-          s = t.film('dress', { loop: true, fade: .5 }); t.reel('stream'); await wait(.4); 반짝(s, .33, .6, 26, '#ffd0e8'); Sfx.play('tada');
+          await t.tap(() => s.xy(.57, .43), 'sparkle'); 반짝(s, .57, .43, 20); 반짝(s, .33, .7, 34, '#ffe9a0');
+          s = t.film('dress', { loop: true, fade: .5 }); t.reel('stream'); await wait(.4); 반짝(s, .33, .6, 26, '#ffd0e8'); Sfx.play('star', { v: .7 }); await wait(.55);
           await t.say('우와, 정말 예쁘다!', '콩쥐'); await wait(.4);
           s = t.film('stream', { fade: .5 }); await s.at(.3); Sfx.play('splash2'); await wait(.45);
           await t.say('앗! 꽃신 한 짝이 냇물에 퐁당!'); await s.at(4.6);
@@ -107,11 +107,11 @@ TALES.kongjwi = (() => {
         async set(t) { this.s = await t.open('wonnim', { loop: true }); t.reel('pat'); },
         async play(t) {
           await t.say('이 예쁜 꽃신은 누구 것일까?', '원님');
-          let s = t.film('pat', { loop: true, fade: .4 }); t.reel('fit'); Sfx.play('stretch');
+          let s = t.film('pat', { loop: true, fade: .4 }); t.reel('fit'); Sfx.play('stretch', { v: .6 }); await wait(.32);
           await t.say('팥쥐가 끙끙! 발이 안 들어가요.');
           s = t.film('fit', { stop: true, fade: .5 });
           await t.say('콩쥐 발에 신겨 주세요!');
-          await t.tap(() => s.xy(.45, .8)); Sfx.play('pop'); s.go(); await s.at(1); Sfx.play('tada'); 반짝(s, .46, .8, 30);
+          await t.tap(() => s.xy(.45, .8)); s.go(); await s.at(1); Sfx.play('star', { v: .7 }); 반짝(s, .46, .8, 30); await wait(.55);
           await t.say('쏙! 꼭 맞아요!'); await s.at(3.7);
           await t.say('네가 꽃신 주인이구나!', '원님');
         },
@@ -119,17 +119,17 @@ TALES.kongjwi = (() => {
       {   // 9. 신나는 잔치 (노래 4절)
         async set(t) { this.s = await t.open('party', { loop: true }); },
         async play(t) {
-          const s = this.s; Sfx.play('whee');
+          const s = this.s; Sfx.play('whee', { v: .56 }); await wait(.45);
           await t.say('모두 모여 신나는 잔치를 해요!');
           await t.say('친구들도 톡톡 눌러 주세요!');
           const 노래 = t.song({ bar: 마디 }), h = Hand.any((x, y) => { Fx.notes(x, y, 2); Fx.sparkle(x, y, 6); }); 노래.loop(절[3], 6);
           try {
             for (const [u, v] of [[.45, .62], [.66, .65], [.15, .55], [.86, .81], [.29, .87]]) {   // 콩쥐, 원님, 소, 두꺼비, 참새
-              const [x, y] = 자리(await t.tap(() => s.xy(u, v)), s, u, v); Fx.hearts(x, y, 6); 반짝(s, u, v, 10); Sfx.play('giggle' + (1 + (u > .5))); await wait(1.2);
+              const [x, y] = 자리(await t.tap(() => s.xy(u, v)), s, u, v); Fx.hearts(x, y, 6); 반짝(s, u, v, 10); Sfx.play('giggle' + (1 + (u > .5)), { v: .46 }); await wait(1.2);
             }
             await 뒷소절(노래, 3, 6); await 노래.done();
           } finally { h.off(); }
-          Sfx.play('tada'); for (let i = 0; i < 4; i++) { 반짝(s, .2 + i * .2, .3, 12); await wait(.25); } await wait(.8);
+          await wait(.55); Sfx.play('tada', { v: .62 }); for (let i = 0; i < 4; i++) { 반짝(s, .2 + i * .2, .3, 12); await wait(.25); } await wait(.8);
           await t.say('착한 콩쥐는 오래오래 행복했어요.');
         },
       },

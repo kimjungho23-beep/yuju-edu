@@ -25,21 +25,21 @@ TALES.nolbu = (() => {
   return {
     title: '흥부와 놀부 2편', chapter: '흥부와 놀부', prev: 'heungbu', part: [9, 16], bg: 'land', amb: 'birds', floor: 690,
     cast: { 흥부: { voice: 'Umbriel' }, 놀부: { voice: 'Fenrir' }, 놀부아내: { voice: 'Sulafat' } },
-    vol: { nb_saw: .7, nb_tweet: .6, nb_build: 1.2 },
+    vol: { nb_saw: .7, nb_tweet: .5, nb_build: 1.2 },
     scenes: [
       {
         async set(t) { this.s = await t.open('family', { loop: true }); },
         async play(t) {
           await t.say('흥부네에 새집이 생겼어요.');
           await t.say('그런데, 담장 너머에 누가 있지요?');
-          await t.tap(() => this.s.xy(.21, .46)); Sfx.play('boing'); 빛(this.s, .23, .26);
+          await t.tap(() => this.s.xy(.21, .46), 'boing'); 빛(this.s, .23, .26);
           await t.say('흥부의 형, 놀부예요.');
           await t.say('어라? 저 큰 집이 우리 아우 집이라고?', '놀부');
           // 묻는 말도 담 너머 화면 그대로: 고개 숙여 사과하는 영상은 마지막에만 써요.
           await t.say('흥부야, 어떻게 부자가 됐니?', '놀부');
           await t.say('형님, 제가 다친 제비를 돌봐 줬어요.', '흥부');
           await t.say('저기 저 제비요!', '흥부');
-          await t.tap(() => this.s.xy(.37, .18)); Sfx.play('nb_tweet'); Fx.notes(...this.s.xy(.37, .19), 4);
+          await t.tap(() => this.s.xy(.37, .18), 'nb_tweet'); Fx.notes(...this.s.xy(.37, .19), 4);
           await t.say('제비가 준 박씨에서 복이 나왔지요.', '흥부');
           await t.say('나도 박씨를 받아야겠다!', '놀부');
         },
@@ -65,7 +65,7 @@ TALES.nolbu = (() => {
         async set(t) { this.s = await t.open('seed', { stop: true }); },
         async play(t) {
           await t.say('이듬해 봄, 제비가 돌아왔어요.');
-          Sfx.play('nb_tweet'); await t.say('조그만 부리에 뭘 물었을까요?');
+          Sfx.play('nb_tweet'); await wait(.3); await t.say('조그만 부리에 뭘 물었을까요?');
           await t.tap(() => this.s.xy(.52, .33)); this.s.go({ rate: .83 });
           await this.s.at(2.5); Sfx.play('ding'); 빛(this.s, .46, .51);
           await t.say('옳지! 기다리던 박씨로구나!', '놀부');
@@ -78,7 +78,7 @@ TALES.nolbu = (() => {
           await t.say('작은 싹에 물을 줄까요?');
           await t.tap(() => this.s.xy(.75, .76));
           for (let i = 0; i < 3; i++) { Fx.splash(...this.s.xy(.73 + i * .02, .74), 10); Sfx.play('splash2'); await wait(.3); }
-          this.s.go(); Sfx.play('stretch');
+          this.s.go(); Sfx.play('stretch', { v: .68 }); await wait(.3);
           await t.say('줄기가 쭉쭉, 지붕까지 쑥쑥!');
           await this.s.at(3.6); 빛(this.s, .68, .25, 20);
           await t.say('여보, 저 박 좀 보세요!', '놀부아내');
@@ -91,7 +91,7 @@ TALES.nolbu = (() => {
           await t.say('슬근슬근, 박을 문질러 주세요.');
           const r = await 박타기(t, this.s, 'porters', .75);
           await t.say('어라? 힘센 장정들이 나왔어요!');
-          await t.tap(() => r.xy(.5, .62)); Sfx.play('thud');
+          await t.tap(() => r.xy(.5, .62), 'thud');
           t.film('cry', { loop: true, fade: .5 });
           await t.say('장정들은 놀부네 재물을 몽땅 짊어지고 갔지요.');
           await t.say('아이고, 내 돈!', '놀부'); await wait(.6);
@@ -124,7 +124,7 @@ TALES.nolbu = (() => {
           await t.say('두 형제는 서로를 꼭 안았어요.');
           await h.at(3.7); const d = t.film('dance', { loop: true, fade: .6 }); Sfx.play('nb_tweet');
           await t.say('제비도 기뻐서 빙글빙글!');
-          await t.tap(() => d.xy(.36, .13)); Sfx.play('giggle1');
+          await t.tap(() => d.xy(.36, .13), 'giggle1');
           for (const u of [.22, .39, .57, .76]) { Fx.hearts(...d.xy(u, .47), 4); await wait(.4); }
           await t.say('그 뒤로 흥부와 놀부는 오순도순 잘 살았답니다.');
         },

@@ -36,15 +36,15 @@ TALES.tokki = (() => {
           let s = t.film('hop', { loop: true }); 깡충(s); await t.say('토끼는 깡충깡충!'); await s.at(2.8);
           s = t.film('crawl', { loop: true }); 엉금(s); await t.say('거북이는 엉금엉금!');
           await t.say('토끼를 톡 눌러 볼까요?');
-          await t.tap(() => s.xy(.37, .5)); s = t.film('hop', { loop: true, fade: .12 }); Sfx.play('pop'); 반짝(s, .37, .3); 깡충(s); await s.at(2.9);
+          await t.tap(() => s.xy(.37, .5)); s = t.film('hop', { loop: true, fade: .12 }); 반짝(s, .37, .3); 깡충(s); await s.at(2.9);
           await t.say('거북이도 톡!');
-          await t.tap(() => s.xy(.65, .66)); s = t.film('crawl', { loop: true, fade: .12 }); Sfx.play('pop'); 반짝(s, .65, .55); 엉금(s); await s.at(3.6);
+          await t.tap(() => s.xy(.65, .66)); s = t.film('crawl', { loop: true, fade: .12 }); 반짝(s, .65, .55); 엉금(s); await s.at(3.6);
         },
       },
       {   // 2. 우리 달리기하자
         async set(t) { this.s = await t.open('tease', { loop: true }); t.reel('dare'); },
         async play(t) {
-          Sfx.play('giggle1'); await t.say('거북아, 너는 정말 느림보구나!', '토끼');
+          Sfx.play('giggle1', { v: .7 }); await wait(.35); await t.say('거북아, 너는 정말 느림보구나!', '토끼');
           t.film('dare', { loop: true, fade: .5 });
           await t.say('느려도 끝까지 갈 수 있어.', '거북이');
           await t.say('우리 달리기하자!', '거북이');
@@ -58,7 +58,7 @@ TALES.tokki = (() => {
           몰래((async () => { await wait(1); for (let i = 0; i < 3; i++) { 반짝(s, .89, .21, 8, '#ffd0c0'); await wait(.6); } })());
           await t.say('저 언덕 위 빨간 깃발까지 가요.');
           await t.say('노란 깃발을 톡 눌러 주세요!');
-          await t.tap(() => s.xy(.2, .5)); Sfx.play('pop'); 반짝(s, .2, .5, 16, '#ffe27a'); s.go(); 몰래(s.at(1).then(() => Sfx.play('whoosh')));
+          await t.tap(() => s.xy(.2, .5)); 반짝(s, .2, .5, 16, '#ffe27a'); s.go(); 몰래(s.at(1).then(() => Sfx.play('whoosh')));
           await t.say('준비, 땅!'); await s.at(3.6); await wait(.5);
         },
       },
@@ -106,7 +106,7 @@ TALES.tokki = (() => {
         async play(t) {
           const s = this.s;
           await t.say('빨간 깃발을 톡 눌러 주세요!');
-          await t.tap(() => s.xy(.64, .2)); Sfx.play('pop'); 반짝(s, .64, .2, 16, '#ffd0c0'); s.go(); await s.at(1.9); Sfx.play('tada'); 반짝(s, .585, .6, 26); await s.at(3.8);
+          await t.tap(() => s.xy(.64, .2)); 반짝(s, .64, .2, 16, '#ffd0c0'); s.go(); await s.at(1.9); Sfx.play('tada'); 반짝(s, .585, .6, 26); await s.at(3.8);
           const c = t.film('cheer', { loop: true, fade: .4 }); Sfx.play('whee');
           await t.say('거북이가 먼저 깃발에 닿았어요!');
           await t.say('만세! 내가 해냈어!', '거북이');
@@ -123,11 +123,11 @@ TALES.tokki = (() => {
           const 노래 = t.song({ bar: 마디 }), h = Hand.any((x, y) => { Fx.notes(x, y, 2); Fx.sparkle(x, y, 6); }); 노래.loop(절[3], 4);
           try {
             for (const [u, v] of [[.49, .65], [.31, .5], [.74, .45], [.65, .62], [.87, .65]]) {   // 거북이, 토끼, 사슴, 다람쥐, 까치
-              const p = await t.tap(() => s.xy(u, v)), [x, y] = Array.isArray(p) ? p : s.xy(u, v); Fx.hearts(x, y, 6); 반짝(s, u, v, 10); Sfx.play('giggle' + (1 + (u > .5))); await wait(1.2);
+              const p = await t.tap(() => s.xy(u, v)), [x, y] = Array.isArray(p) ? p : s.xy(u, v); Fx.hearts(x, y, 6); 반짝(s, u, v, 10); Sfx.play('giggle' + (1 + (u > .5)), { v: .46 }); await wait(1.2);
             }
             await 뒷소절(노래, 3); await 노래.done();
           } finally { h.off(); }
-          Sfx.play('tada'); for (let i = 0; i < 4; i++) { 반짝(s, .2 + i * .2, .3, 12); await wait(.25); } await wait(.8);
+          await wait(.55); Sfx.play('tada', { v: .62 }); for (let i = 0; i < 4; i++) { 반짝(s, .2 + i * .2, .3, 12); await wait(.25); } await wait(.8);
           await t.say('느려도 끝까지 간 거북이, 참 멋지지요?');
         },
       },
