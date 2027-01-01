@@ -13,6 +13,8 @@ TALES.knock = (() => {
   const 첨벙말 = { 돼지: t => t.say('Splash!', '돼지', 0), 곰: t => t.say('Splash!', '곰', 0), 여우: t => t.say('Splash!', '여우', 0) };
   const 흙색 = [[.50, .30, .19], [.62, .39, .26], [.42, .25, .16]], 흙그림 = ['mud_splat1', 'mud_splat2', 'mud_splat3', 'mud_splat4'];
   const 조용히 = p => { Promise.resolve(p).catch(e => { if (e !== STOP) console.error(e && e.stack || e); }); };
+  // 먼저 누른 손에는 바로 반응하고, 질문과 설명은 끝까지 들려 줘요.
+  const 말끝 = () => Clock.until(() => !Snd.cur);
   const 섞은 = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
 
   // ───────── 그림들 ─────────
@@ -93,7 +95,7 @@ TALES.knock = (() => {
     const 뛰는별 = Stage.add({ draw() { }, update(dt) { ht += dt; const n = G.next(); if (!n) return; const q = Math.min(1, dt * 9), j = Math.abs(Math.sin(ht * 4.2)); 별.x += (n[0] - 별.x) * q; by += (n[1] - by) * q; 별.y = by - 8 - j * 24; 별.h += (78 - 별.h) * q; 별.rot = Math.sin(ht * 4.2) * .16; } }, Z.item);
     const 진도 = (x, y) => {
       const q = G.ratio * 8 | 0; if (q > 금) { 금 = q; Sfx.ding(q); 친구().forEach(f => f.hop(300)); }
-      const n = G.full ? 2 : G.strokes; if (n > 획) { 획 = n; if (n < 2 && 말함) 조용히(t.say('P!', '', 0)); G.s.squash(330); G.white = .35; Sfx.play('star'); p.hop(620); p.face('grin', 1.2); Fx.ring(x, y, 420, [1, 1, .85]); Fx.sparkle(x, y, 10); }
+      const n = G.full ? 2 : G.strokes; if (n > 획) { 획 = n; if (n < 2 && 말함 && !Snd.cur) 조용히(t.say('P!', '', 0)); G.s.squash(330); G.white = .35; Sfx.play('star'); p.hop(620); p.face('grin', 1.2); Fx.ring(x, y, 420, [1, 1, .85]); Fx.sparkle(x, y, 10); }
     };
     const 반짝 = (x, y) => { if (Clock.t - tp > .03) { tp = Clock.t; Fx.add({ k: Math.random() < .5 ? K.star : K.glow, x: x + rnd(-22, 22), y: y + rnd(-22, 22), vx: rnd(-130, 130), vy: rnd(-210, -20), g: 420, dr: 1, s0: rnd(24, 44), s1: 8, life: rnd(.45, .8), vr: rnd(-5, 5), c: Fx.PARTY[Math.random() * 5 | 0], z: 1 }); } if (Clock.t - tb > .24) { tb = Clock.t; Sfx.play('brush', { v: .7 }); } };
     const 칠 = (x, y, x0, y0) => {
@@ -106,7 +108,7 @@ TALES.knock = (() => {
     await Help.until(() => G.full, { wait: r ? [1.6, 3, 6] : [2, 3.6, 8], nudge: () => { G.white = .25; 별.squash(-300); }, hand: () => { if (G.full) return null; const a = G.ahead(.34); return { kind: 'trace', from: a[0], points: a }; },
       async auto() { let k = G.ratio; while (!G.full && Clock.t - Hand.t > 1.2) { k = Math.min(1, k + .024); G.ink(k); const h = G.way(k); 친구().forEach(f => f.look(h[0], h[1])); 반짝(h[0], h[1]); 진도(h[0], h[1]); await wait(.05); } } });
     zone.off(); Stage.remove(뛰는별); 조용히(별.to({ y: 별.y - 90, h: 110, a: 0, rot: 3 }, .4, ease.out).then(() => Stage.remove(별))); 친구().forEach(f => f.look(null));
-    if (말함) 조용히(t.say('P!', '', 0)); G.gleam(.5, .95); for (let i = 0; i <= 12; i++) G.after(i * .03, () => { const h = G.way(i / 12); Fx.sparkle(h[0], h[1], 2); }); 친구().forEach(f => { f.hop(640); f.face('grin', 1.3); }); await G.finish(); await wait(.45); await Clock.until(() => 말함 || !Snd.cur); return G;
+    if (말함 && !Snd.cur) 조용히(t.say('P!', '', 0)); G.gleam(.5, .95); for (let i = 0; i <= 12; i++) G.after(i * .03, () => { const h = G.way(i / 12); Fx.sparkle(h[0], h[1], 2); }); 친구().forEach(f => { f.hop(640); f.face('grin', 1.3); }); await G.finish(); await wait(.45); await 말끝(); return G;
   }
   // 글자가 폴짝 뛰어올라 빙글, 철퍼덕 녹아서 웅덩이가 돼요
   async function 녹기(t, G, w, r = 0) {
@@ -118,7 +120,7 @@ TALES.knock = (() => {
     const 이름 = ['돼지', '곰', '여우'].slice(0, r + 1), F = 이름.map(n => t.M[n]), need = [5, 6, 7][r], W = t.웅, 칸 = i => W.x + (i - (F.length - 1) / 2) * 205; let n = 0, 순 = 0, 말 = -9, 끝 = false; F.forEach(p => { p.live = false; p.바쁨 = false; });
     const 폴짝 = async i => {
       const p = F[i]; p.바쁨 = true; const 힘 = .7 + n / need * .8 + r * .3, x = 칸(i) + rnd(-34, 34); p.face('surprise', .4); Sfx.play('hop' + (1 + i)); await p.move(x, W.y + 4, { t: .4, hop: 110 + 힘 * 80 }); n++; 철벅(t, x, W.y, 힘); 묻히기(p, 이름[i]); p.face('grin', 1.1);
-      if (!끝 && Clock.t - 말 > .8) { 말 = Clock.t; 조용히(첨벙말[이름[i]](t)); } await wait(.1); p.바쁨 = false;
+      if (!끝 && !Snd.cur && Clock.t - 말 > .8) { 말 = Clock.t; 조용히(첨벙말[이름[i]](t)); } await wait(.1); p.바쁨 = false;
     };
     const 뛰기 = () => { for (let k = 0; k < F.length; k++) { const i = (순 + k) % F.length; if (!F[i].바쁨) { 순 = i + 1; 조용히(폴짝(i)); return true; } } return false; };
     const 톡 = (x, y) => { 방울(x, y, 5, 340); t.흙.자국(x, y, 96, .5); if (!Hand.wild) Sfx.play('squish1', { v: .5 }); if (끝) return; if (!뛰기()) n += .2; };
@@ -126,7 +128,7 @@ TALES.knock = (() => {
     try {
       if (!r) 조용히(t.say('웅덩이를 톡톡톡!'));
       await Help.until(() => n >= need, { wait: r ? [1.8, 3.2, 5.5] : [2, 3.6, 7], hand: () => ({ kind: 'tap', from: [W.x + 30, W.y - 30] }), nudge: () => { W.sv += 1.4; F[0].hop(300); }, async auto() { while (n < need && Clock.t - Hand.t > 1.2) { 뛰기(); await wait(.75); } } });
-      끝 = true; await Clock.until(() => F.every(p => !p.바쁨)); Sfx.play('drumroll', { v: .8 }); F.forEach(p => { p.face('shut', .6); p.s.squash(420); }); Stage.shake(2, .5); await wait(.5);
+      끝 = true; await Clock.until(() => F.every(p => !p.바쁨) && !Snd.cur); Sfx.play('drumroll', { v: .8 }); F.forEach(p => { p.face('shut', .6); p.s.squash(420); }); Stage.shake(2, .5); await wait(.5);
       Sfx.play('whee'); await Promise.all(F.map((p, i) => p.move(칸(i), W.y + 4, { t: 1.05, hop: 560 + r * 40 + i * 20 })));
       F.forEach((p, i) => { 철벅(t, 칸(i), W.y, 2.2 + r * .5); 묻히기(p, 이름[i], 2); p.face('grin', 2); }); Fx.word('Splash', 640, 150, { h: 96, t: 1.6, tone: 2 }); 조용히(첨벙말.돼지(t)); if (r === 2) return;
       t.흙.튐(6 + r * 5, 150, 240 + r * 50, 1.3); await wait(.5); Sfx.play('giggle1'); F.forEach(p => p.dance(true)); await wait(1.3); F.forEach(p => p.dance(false));
@@ -136,12 +138,12 @@ TALES.knock = (() => {
   // 마지막 풍덩에 화면이 온통 흙탕물! 손가락으로 쓱쓱 닦으면 흙투성이 친구들이 웃고 있어요
   async function 닦기(t) {
     const m = t.흙, 이름 = ['돼지', '곰', '여우'], F = 이름.map(n => t.M[n]); m.가득(); Sfx.play('splash2', { v: 1.2 }); Sfx.play('flop'); await wait(.55); F.forEach((p, i) => { 묻히기(p, 이름[i], 3); p.grow([400, 350, 310][i], .1).catch(() => { }); p.move([640, 285, 985][i], [736, 716, 724][i], { t: .1 }).catch(() => { }); p.live = false; });
-    조용히(t.say('앗! 화면을 쓱쓱 닦아 주세요!')); let ts = -9; F.forEach(p => { p.dance(true); p.face('grin', 60); });
+    조용히(말끝().then(() => m.남은 >= .22 && t.say('앗! 화면을 쓱쓱 닦아 주세요!'))); let ts = -9; F.forEach(p => { p.dance(true); p.face('grin', 60); });
     const 쓱 = (x, y) => { const n = m.닦기(x, y); Fx.bubbles(x, y, 1); if (n) { Fx.sparkle(x, y, 3 + n); 방울(x, y, 2, 200); } if (Clock.t - ts > .22) { ts = Clock.t; Sfx.play(n ? 'squeak1' : 'brush', { v: .8 }); } };
     const zone = Hand.zone({ z: Z.top, hit: () => true, on: { down(x, y) { const 전 = m.남은; 쓱(x, y); if (m.남은 === 전 && 전 > 0) 쓱(...m.가까운(x, y)); }, move: 쓱 } });
     try { await Help.until(() => m.남은 < .22, { wait: [2.2, 3.6, 7], hand: () => ({ kind: 'rub', from: m.가까운(640, 420) }), async auto() { while (m.남은 >= .22 && Clock.t - Hand.t > 1.2) { 쓱(...m.가까운(640, 420)); await wait(.13); } } }); } finally { zone.off(); }
     for (const c of m.C || []) if (!c.go) c.go = .001; Sfx.play('tada'); Fx.rays(640, 420); for (const x of [250, 640, 1030]) Fx.burst(x, 200, 12); F.forEach((p, i) => p.after(i * .12, () => p.hop(600))); await wait(.5); Sfx.play('giggle2'); await wait(.9);
-    await t.say('모두 흙투성이! 씻고 올게요.', '', .1); F.forEach(p => p.dance(false)); Sfx.play('tramp', { v: .7 }); F.forEach(p => Fx.bubbles(p.x, p.y - 60, 5)); await Promise.all([t.leave('돼지', 1280 - t.out, 1.1), t.leave('곰', 1280 - t.out - 100, .9), t.leave('여우', t.out, .9)]);
+    await 말끝(); await t.say('모두 흙투성이! 씻고 올게요.', '', .1); F.forEach(p => p.dance(false)); Sfx.play('tramp', { v: .7 }); F.forEach(p => Fx.bubbles(p.x, p.y - 60, 5)); await Promise.all([t.leave('돼지', 1280 - t.out, 1.1), t.leave('곰', 1280 - t.out - 100, .9), t.leave('여우', t.out, .9)]);
   }
 
   // ───────── 노래 도우미(집 한 채) ─────────
@@ -219,10 +221,36 @@ TALES.knock = (() => {
   }
   async function 빼꼼(L) { await Promise.all(L.map((c, j) => wait(j * .13).then(async () => { const p = c.p; c.숨음 = false; p.x = p.hx = c.x; p.hide = false; p.face('grin', 1); Sfx.play('pop'); await c.home.to(1, .24, ease.back); p.hop(260); }))); }
   async function 찾기(t, 누구) {
-    const L = t.칸, 답 = L.find(c => c.who === 누구); let 맞 = false, 헛 = 0; const 물음 = () => 어디[누구](t);
-    const 아니야 = async c => { const p = c.p; c.숨음 = true; p.face('grin', 1.3); p.hop(300); Fx.word(영어[c.who], c.x, 125, { h: 66, t: 1.2, tone: 색[c.who] }); await 나야[c.who](t); if (맞) return; Sfx.play('giggle1', { v: .6 }); await c.home.to(0, .22); p.hide = true; c.home.rattle(.7); if (!맞) 조용히(물음()); };
-    t.닿음 = c => { if (맞) return; c.home.rattle(.6); if (c === 답) 맞 = true; else if (!c.숨음) 조용히(아니야(c)); else if (++헛 >= 5) 맞 = true; else { 답.home.rattle(1); 답.p.hop(460); } }; 조용히(물음());
-    await Help.until(() => 맞, { wait: [3.2, 6, 11], hand: () => ({ kind: 'tap', from: [답.x + 10, 답.home.문y + 20] }), nudge: () => { 조용히(물음()); 답.p.hop(300); }, auto() { 맞 = true; } }); t.닿음 = null;
+    const L = t.칸, 답 = L.find(c => c.who === 누구);
+    let 맞 = false, 헛 = 0, 대답중 = false;
+    const 물음 = () => { if (!맞 && !대답중 && !Snd.cur) 조용히(어디[누구](t)); };
+    const 아니야 = async c => {
+      대답중 = true;
+      const p = c.p;
+      p.face('grin', 1.3); p.hop(300);
+      try {
+        await 말끝();
+        if (맞) return;
+        Fx.word(영어[c.who], c.x, 125, { h: 66, t: 1.2, tone: 색[c.who] });
+        await 나야[c.who](t);
+        if (맞) return;
+        c.숨음 = true; Sfx.play('giggle1', { v: .6 });
+        await c.home.to(0, .22); p.hide = true; c.home.rattle(.7);
+      } finally { 대답중 = false; }
+      물음();
+    };
+    t.닿음 = c => {
+      if (맞) return;
+      c.home.rattle(.6);
+      if (c === 답) { 맞 = true; c.p.hop(260); Fx.sparkle(c.x, c.home.문y, 4); }
+      else if (!c.숨음 && !대답중) 조용히(아니야(c));
+      else if (++헛 >= 5) 맞 = true;
+      else { 답.home.rattle(1); 답.p.hop(460); }
+    };
+    물음();
+    await Help.until(() => 맞, { wait: [3.2, 6, 11], hand: () => ({ kind: 'tap', from: [답.x + 10, 답.home.문y + 20] }), nudge: () => { 물음(); 답.p.hop(300); }, auto() { 맞 = true; } });
+    t.닿음 = null;
+    await Clock.until(() => !대답중 && !Snd.cur);
     // 찾았다! 가운데로 크게 폴짝
     const p = 답.p; Sfx.play('tada'); Fx.rays(640, 470); 조용히(t.say('Yes!', '', 0).then(() => 나야[누구](t))); p.lift = 8; await 튀어나오기(답, 340, 742, 640, 170); Stage.shake(4, .2); for (const d of [-1, 1]) { Fx.burst(640 + d * 230, 420, 12); Fx.hearts(640 + d * 190, 560, 4); } Fx.word(영어[누구], 640, 125, { h: 112, t: 1.7, tone: 색[누구] }); p.face('grin', 2); p.hop(520);
     L.forEach(c => { if (c !== 답 && !c.숨음) { c.p.face('grin', 1.5); c.p.hop(280); } }); await wait(.9); p.spin(.6); await wait(1.1); await Clock.until(() => !Snd.cur);
@@ -239,10 +267,10 @@ TALES.knock = (() => {
       const 인사 = c => { 말중++; 줄 = 줄.then(async () => { const p = c.p; p.hop(440); p.face('grin', 1.5); Fx.word(영어[c.who], c.x, 125, { h: 78, t: 1.5, tone: 색[c.who] }); await 나야[c.who](t); await wait(.15); 말중--; }); 조용히(줄); return 줄; };
       const 남은 = () => L.find(c => !c.열림), 톡 = (c, x, y) => { c.home.rattle(1); Sfx.play('knock_hit'); Fx.puff(x, y, 2); }, 열기 = async c => { c.열림 = true; for (const k of [1.3, 1.7]) { await wait(.17); c.home.rattle(k); Sfx.play('knock_hit', { v: .8 }); Fx.puff(c.x, c.home.문y, 3); } await wait(.2); await 튀어나오기(c, 250, 726); c.p.live = true; await 인사(c); 만남++; };
       try {
-        L.forEach((c, i) => 조용히(wait(i * .28).then(() => { c.home.rattle(1.2); Sfx.play('giggle' + (1 + i % 2), { v: .4 }); }))); 조용히(t.say('누가 있을까요? 문을 똑똑똑!'));
+        L.forEach((c, i) => 조용히(wait(i * .28).then(() => { c.home.rattle(1.2); Sfx.play('giggle' + (1 + i % 2), { v: .4 }); }))); 줄 = t.say('누가 있을까요? 문을 똑똑똑!', '', .06); 조용히(줄);
         t.닿음 = (c, x, y) => { if (!c.열림) { 톡(c, x, y); 조용히(열기(c)); } else { if (c.p.live && !말중) 인사(c); const o = ++헛 % 3 ? null : 남은(); if (o) { 톡(o, o.x, o.home.문y); 조용히(열기(o)); } } };
         await Help.until(() => 만남 >= 3, { wait: [2.6, 4.2, 7], nudge: () => { const c = 남은(); if (c) c.home.rattle(1.6); }, hand: () => { const c = 남은(); return c ? { kind: 'tap', from: [c.x + 10, c.home.문y] } : null; }, async auto() { let c; while ((c = 남은()) && Clock.t - Hand.t > 1.2) { 톡(c, c.x, c.home.문y); await 열기(c); } } });
-        t.닿음 = null; await wait(.3); let 말 = t.say('잘 듣고 찾아 주세요!');
+        t.닿음 = null; await 줄; await wait(.3); let 말 = t.say('잘 듣고 찾아 주세요!');
         for (const [i, 누구] of ['돼지', Math.random() < .5 ? '곰' : '여우', '돼지'].entries()) { await Promise.all(L.map((c, j) => wait(j * .1).then(() => 들어가기(c)))); await 말; await 섞기(L, 2 + i); await 빼꼼(L); await 찾기(t, 누구); 말 = null; }
       } finally { t.닿음 = null; t.손.off(); }
     },
