@@ -309,7 +309,7 @@ TALES.ssok = (() => {
         async 후렴(i, j, 했다) {
           볼.jig(j % 2 ? -.8 : .8); 다.s.squash(180); const m = 친구(i); if (!m) return;
           if (!했다 || !F[i]) { 꿈틀(m, -240); if (m.aah) m.aah(.25); return; }
-          const p = 입(i); if (m.eat) m.chew = .34; for (let k = 0; k < i; k++) 꿈틀(친구(k), 160); 꿈틀(m, 260); Fx.crumbs(p[0], p[1], 4, [1, .74, .3]); 콕('munch', .55);
+          const p = 입(i); if (m.eat) m.chew = Math.max(m.chew, .5); for (let k = 0; k < i; k++) 꿈틀(친구(k), 160); 꿈틀(m, 260); Fx.crumbs(p[0], p[1], 4, [1, .74, .3]); 콕('munch', .55);
           if (j < 2) return; await wait(.2); Fx.hearts(m.x, (m === 고 || m === 새 ? m.y : m.y - 130) - 60, 4);
           if (i === 0) await 구르기(고.x, 1, .5); else if (i === 1) { 사.face('grin', .9); 사.hop(460); } else if (i === 2) await 날갯짓(.55); else { 너.face('grin', .9); 너.spin(.6); }
         },
